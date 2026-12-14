@@ -1,0 +1,91 @@
+/* Design tokens from docs/mockups/design_system_{light,dark}.jpeg */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f1f4f8;
+  --surface: #ffffff;
+  --surface-muted: #f7f9fb;
+  --border: #e2e8f0;
+  --text: #1e252d;
+  --text-muted: #5b6675;
+
+  --sidebar: #1e252d;
+  --sidebar-text: #c3ccd7;
+  --sidebar-active: #2c3542;
+
+  --primary: #3b75b8;
+  --primary-hover: #2f5f96;
+  --primary-soft: #e6eef8;
+  --success: #1faf6b;
+  --success-strong: #168a54;
+  --success-strong-hover: #127346;
+  --success-soft: #e3f6ec;
+  --danger: #c53030;
+
+  /* Badges: filled in light theme, tinted in dark (as in the mockups). */
+  --badge-open-bg: #3b75b8;
+  --badge-open-fg: #ffffff;
+  --badge-resolved-bg: #168a54;
+  --badge-resolved-fg: #ffffff;
+  --badge-critical-bg: #c53030;
+  --badge-critical-fg: #ffffff;
+  --badge-high-bg: #b45309;
+  --badge-high-fg: #ffffff;
+  --badge-medium-bg: #64748b;
+  --badge-medium-fg: #ffffff;
+  --badge-low-bg: #e2e8f0;
+  --badge-low-fg: #334155;
+
+  --dot-critical: #e53e3e;
+  --dot-high: #f59e0b;
+  --dot-medium: #64748b;
+  --dot-low: #94a3b8;
+
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0f141c;
+  --surface: #18202c;
+  --surface-muted: #1d2633;
+  --border: #263142;
+  --text: #e6ebf2;
+  --text-muted: #94a0b2;
+
+  --sidebar: #121821;
+  --sidebar-text: #aab4c3;
+  --sidebar-active: #1f2937;
+
+  --primary: #3b75b8;
+  --primary-hover: #4a86cb;
+  --primary-soft: rgb(59 117 184 / 0.2);
+  --success: #1faf6b;
+  --success-strong: #168a54;
+  --success-strong-hover: #1a9d60;
+  --success-soft: rgb(16 185 129 / 0.15);
+  --danger: #f87171;
+
+  --badge-open-bg: rgb(59 130 246 / 0.18);
+  --badge-open-fg: #93c5fd;
+  --badge-resolved-bg: rgb(16 185 129 / 0.16);
+  --badge-resolved-fg: #6ee7b7;
+  --badge-critical-bg: rgb(248 113 113 / 0.16);
+  --badge-critical-fg: #fca5a5;
+  --badge-high-bg: rgb(251 191 36 / 0.16);
+  --badge-high-fg: #fcd34d;
+  --badge-medium-bg: rgb(148 163 184 / 0.18);
+  --badge-medium-fg: #cbd5e1;
+  --badge-low-bg: rgb(148 163 184 / 0.1);
+  --badge-low-fg: #94a3b8;
+
+  --dot-critical: #f87171;
+  --dot-high: #fbbf24;
+  --dot-medium: #94a3b8;
+  --dot-low: #64748b;
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+}
