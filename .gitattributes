@@ -1,0 +1,10 @@
+# Normalise line endings so files copied into Linux containers keep LF,
+# even when the repository is cloned on Windows.
+* text=auto eol=lf
+
+*.jpeg binary
+*.jpg  binary
+*.png  binary
+*.ico  binary
+*.woff binary
+*.woff2 binary
