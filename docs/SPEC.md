@@ -44,7 +44,7 @@ Resolving is one-way: there is no undo or reopen.
 | Settings, System Health | Sidebar |
 | Share button | Mobile detail screen. Filtered views already live in the URL |
 
-Navigation shrinks to match: the desktop sidebar and the mobile bottom bar contain **All Issues, Open, Resolved, Add Issue**.
+Navigation shrinks to match: the desktop sidebar and the mobile bottom bar contain **All Issues, Open, Resolved, Add Issue**, plus the theme toggle.
 
 ## 4. Architecture overview
 
@@ -67,7 +67,9 @@ issue-tracker-skyllful/
 │   ├── src/IssueTracker.Api/
 │   └── tests/IssueTracker.Api.Tests/
 ├── frontend/
+│   └── e2e/                  # Playwright tests
 ├── docs/
+│   └── screenshots/          # captured by Playwright from the running app
 ├── .gitattributes
 ├── .env.example
 ├── docker-compose.yml
@@ -164,8 +166,8 @@ Name      nvarchar(100) unique   Title        nvarchar(200)      not null
 | Server state | TanStack Query |
 | Styling | Tailwind CSS v4, with design tokens as CSS variables |
 | Accessible primitives | Radix UI (Dialog, Tabs, Toast) |
-| API types | `openapi-typescript`, generated from the backend's OpenAPI document |
-| Tests | Vitest, React Testing Library, MSW |
+| API types | `openapi-typescript`, generated from the backend's OpenAPI document (`npm run gen:api`) |
+| Tests | Playwright end-to-end tests (desktop and mobile viewports) |
 
 No form library and no date library: there is one form with four fields, and `Intl.RelativeTimeFormat` covers "14m ago".
 
@@ -232,6 +234,7 @@ Run only SQL Server in Docker, and the API and frontend on the host:
 ```bash
 docker compose up -d db
 dotnet run --project backend/src/IssueTracker.Api
+npm --prefix frontend install
 npm --prefix frontend run dev
 ```
 
@@ -247,8 +250,9 @@ These commands work unchanged in PowerShell and bash.
 ## 8. Quality and tooling
 
 - **Backend tests:** integration tests for each endpoint against SQL Server in Testcontainers: create, validation errors, filtering, paging, resolve, stats.
-- **Frontend tests:** the form (validation and submit), the resolve flow including rollback, and filters updating the URL.
-- **CI:** one GitHub Actions workflow that builds and tests both halves on each PR, on Ubuntu, plus a Windows job that builds the backend and frontend and runs the frontend tests (Testcontainers needs Linux containers, so backend integration tests run on Ubuntu only).
+- **End-to-end tests:** Playwright against the running Docker Compose stack, in a desktop and a mobile viewport: filtering through the URL, adding an issue (including validation errors), resolving from the table, card and detail screen, and the theme toggle. Each test creates its own issues, so tests run in parallel and do not depend on the sample data.
+- **Screenshots:** a separate Playwright project captures the main screens in light and dark themes into `docs/screenshots`, from a freshly seeded database.
+- **CI (not set up yet):** one GitHub Actions workflow that builds and tests both halves on each PR on Ubuntu, plus a Windows job that builds both halves. Testcontainers and Docker Compose need Linux containers, so integration and end-to-end tests run on Ubuntu only.
 - **Accessibility:** status is never shown by colour alone (badges include text), form fields have labels, and the modal and sheet trap focus.
 
 ## 9. Build order
