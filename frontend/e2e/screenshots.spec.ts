@@ -3,7 +3,7 @@ import path from 'node:path'
 
 /**
  * Captures live screenshots of the running app into docs/screenshots.
- * Run against a freshly seeded database: `docker compose down -v && docker compose up -d --build`.
+ * Run against a freshly seeded database: `docker compose down -v`, then `docker compose up -d --build --wait`.
  */
 const dir = path.resolve(import.meta.dirname, '../../docs/screenshots')
 const { defaultBrowserType: _ignored, ...iPhone } = devices['iPhone 13']
@@ -17,6 +17,18 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: path.join(dir, `${name}.png`) })
 }
 
+/** The app scrolls inside <main>, so a whole-page capture means growing the viewport to fit it. */
+async function fitViewportToContent(page: Page) {
+  const height = await page.getByRole('main').evaluate((main) => main.scrollHeight)
+  await page.setViewportSize({ width: page.viewportSize()!.width, height })
+  await page.waitForTimeout(300) // let the charts re-measure
+}
+
+async function openAnalytics(page: Page) {
+  await page.goto('/analytics')
+  await expect(page.getByRole('img', { name: /Ticket volume chart/ })).toBeVisible()
+}
+
 async function openFirstOpenIssue(page: Page) {
   await page.getByRole('link', { name: 'SAP Asset Management Sync Error' }).first().click()
   await expect(page.getByRole('heading', { name: /SAP Asset Management Sync Error/ })).toBeVisible()
@@ -27,7 +39,7 @@ for (const theme of ['light', 'dark'] as const) {
     test(`desktop (${theme})`, async ({ browser, baseURL }) => {
       const page = await browser.newPage({ ...desktop, baseURL, colorScheme: theme })
       await page.goto('/issues')
-      await expect(page.getByRole('row')).not.toHaveCount(1)
+      await expect(page.getByRole('link', { name: 'SAP Asset Management Sync Error' }).first()).toBeVisible()
       await shot(page, `desktop-issues-${theme}`)
 
       await openFirstOpenIssue(page)
@@ -42,13 +54,17 @@ for (const theme of ['light', 'dark'] as const) {
       )
       await dialog.getByText('High', { exact: true }).click()
       await shot(page, `desktop-add-issue-${theme}`)
+
+      await openAnalytics(page)
+      await fitViewportToContent(page)
+      await shot(page, `desktop-analytics-${theme}`)
       await page.close()
     })
 
     test(`mobile (${theme})`, async ({ browser, baseURL }) => {
       const page = await browser.newPage({ ...mobile, baseURL, colorScheme: theme })
       await page.goto('/issues')
-      await expect(page.getByRole('listitem').first()).toBeVisible()
+      await expect(page.getByRole('link', { name: 'SAP Asset Management Sync Error' }).first()).toBeVisible()
       await shot(page, `mobile-issues-${theme}`)
 
       await openFirstOpenIssue(page)
@@ -57,6 +73,10 @@ for (const theme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: 'Add issue' }).click()
       await page.getByRole('dialog', { name: 'Add New Issue' }).getByLabel('Issue Title').fill('Server timeout in Room 4B')
       await shot(page, `mobile-add-issue-${theme}`)
+
+      await openAnalytics(page)
+      await fitViewportToContent(page)
+      await shot(page, `mobile-analytics-${theme}`)
       await page.close()
     })
   })
@@ -73,6 +93,7 @@ test('resolve flow (desktop and mobile)', async ({ browser, baseURL }) => {
 
   const phone = await browser.newPage({ ...mobile, baseURL, colorScheme: 'light' })
   await phone.goto('/issues')
+  await expect(phone.getByRole('button', { name: /Mark issue #\d+ as resolved/ }).first()).toBeVisible()
   await phone.getByRole('button', { name: /Mark issue #\d+ as resolved/ }).first().click()
   await expect(phone.getByRole('status').filter({ hasText: 'marked as resolved' })).toBeVisible()
   await phone.waitForTimeout(400)
