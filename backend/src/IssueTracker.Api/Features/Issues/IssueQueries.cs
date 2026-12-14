@@ -15,8 +15,10 @@ public static class IssueQueries
 
         var search = query.Search?.Trim();
         if (!string.IsNullOrEmpty(search))
+        {
             issues = issues.Where(i =>
                 i.Title.Contains(search) || (i.Description != null && i.Description.Contains(search)));
+        }
 
         return issues;
     }

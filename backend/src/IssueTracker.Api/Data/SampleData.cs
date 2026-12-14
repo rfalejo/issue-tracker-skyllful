@@ -6,7 +6,7 @@ namespace IssueTracker.Api.Data;
 /// <summary>Sample issues for development and Docker, inserted only into an empty table.</summary>
 public static class SampleData
 {
-    private record Sample(
+    private sealed record Sample(
         string Title, string Description, Priority Priority, int CategoryId,
         TimeSpan CreatedAgo, TimeSpan? ResolvedAgo = null);
 
