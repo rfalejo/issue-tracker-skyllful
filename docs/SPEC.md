@@ -28,6 +28,10 @@ Resolving is one-way: there is no undo or reopen.
 4. **Summary numbers.** Open count, resolved count and resolution rate, shown as stat tiles on desktop and a progress bar on mobile.
 5. **Issue detail.** A split pane on desktop and a full screen on mobile, showing the description, priority, category, created time and resolved time.
 6. **Light and dark theme.** Both palettes come from the design system. The app follows the OS setting, and a toggle overrides it.
+7. **Access token for the hosted demo.** When the API has `Access__Token` set, every `/api` route except `/api/access/*` answers `401` until the browser signs in with that token. There is one shared token and no user accounts.
+   - **Cookie:** signing in sets an HttpOnly, Secure, SameSite=Strict cookie that lasts 14 days. The token is compared in constant time.
+   - **Sign-in page:** the frontend asks `/api/access/session` first and shows the sign-in page when a token is required. Any `401` from the API sends the browser back to it.
+   - **Where it applies:** only the hosted demo sets a token ([AZURE.md](AZURE.md)). Local runs, Docker Compose and the tests leave it unset, so the app stays open there.
 
 ### 2.3 Analytics
 
@@ -75,7 +79,7 @@ Restyles the existing screens following the [v2 desktop mockup](mockups/v2/deskt
 | Resolution note | "View Resolution" button, resolved card summary. Resolved issues use "View Details" instead |
 | Editing or deleting an issue | Not in the mockups |
 | Reporter name | "Reporter" field in the detail pane |
-| Sign-in and user accounts | "Tech Lead, S. Miller" in the sidebar; v2 "Alex Carter" profile and people button |
+| User accounts and per-user sign-in | "Tech Lead, S. Miller" in the sidebar; v2 "Alex Carter" profile and people button. The hosted demo only has a shared access token (2.2) |
 | Assigned team or technician | Add-issue form, detail pane |
 | Notes and activity timeline | "Add Note" button, timeline in the detail pane |
 | Separate Dashboard page | Sidebar. The stat tiles on the list page cover it; trends live on the Analytics page |
@@ -195,6 +199,9 @@ Name      nvarchar(100) unique   Title        nvarchar(200)      not null
 | `GET` | `/api/issues/stats` | Totals by status, and open counts by priority |
 | `GET` | `/api/categories` | Category list for the form and filters |
 | `GET` | `/api/analytics?days=30&categoryId=&timeZone=Europe/Madrid` | Everything on the Analytics page in one response |
+| `GET` | `/api/access/session` | Whether an access token is required, and whether this browser has signed in |
+| `POST` | `/api/access/login` | Check the token and set the access cookie. `401` if it is wrong |
+| `POST` | `/api/access/logout` | Remove the access cookie |
 | `GET` | `/health` | Liveness check |
 
 - Resolving an issue that is already resolved returns it unchanged with `200`, so a double click or two people resolving at once is harmless.

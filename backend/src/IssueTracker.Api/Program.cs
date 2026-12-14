@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using IssueTracker.Api.Data;
+using IssueTracker.Api.Features.Access;
 using IssueTracker.Api.Features.Analytics;
 using IssueTracker.Api.Features.Categories;
 using IssueTracker.Api.Features.Issues;
@@ -15,6 +16,7 @@ builder.Services.AddDbContext<AppDbContext>((services, options) =>
         sql => sql.EnableRetryOnFailure()));
 
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.Configure<AccessOptions>(builder.Configuration.GetSection("Access"));
 builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = context =>
     {
@@ -40,12 +42,14 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
         : StatusCodes.Status500InternalServerError,
 });
 app.UseStatusCodePages();
+app.UseAccessToken();
 
 app.MapOpenApi();
 app.MapScalarApiReference();
 app.MapHealthChecks("/health");
 
 var api = app.MapGroup("/api");
+api.MapAccessEndpoints();
 api.MapIssueEndpoints();
 api.MapCategoryEndpoints();
 api.MapAnalyticsEndpoints();

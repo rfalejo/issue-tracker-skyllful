@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { ApiError, PRIORITIES, type Issue, type Priority } from '../../../api/client'
 import { Button } from '../../../components/ui/Button'
+import { inputClass } from '../../../components/ui/inputClass'
 import { cn } from '../../../lib/cn'
 import { useCreateIssue } from '../hooks/mutations'
 import { useCategories } from '../hooks/queries'
@@ -19,10 +20,6 @@ const priorityStyles: Record<Priority, string> = {
     'peer-checked:border-[var(--dot-medium)] peer-checked:bg-[var(--badge-medium-bg)] peer-checked:text-[var(--badge-medium-fg)]',
   Low: 'peer-checked:border-[var(--dot-low)] peer-checked:bg-[var(--badge-low-bg)] peer-checked:text-[var(--badge-low-fg)]',
 }
-
-const inputClass =
-  'w-full rounded-md border border-border bg-surface px-3 text-sm text-fg placeholder:text-muted/70 ' +
-  'focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none aria-[invalid=true]:border-danger'
 
 export function IssueForm({ onCreated, onCancel }: { onCreated: (issue: Issue) => void; onCancel: () => void }) {
   const id = useId()
