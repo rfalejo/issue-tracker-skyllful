@@ -42,8 +42,7 @@ export function useIssueFilters() {
       setParams(
         (current) => {
           const next = new URLSearchParams(current)
-          const set = (key: string, value: string | null) =>
-            value ? next.set(key, value) : next.delete(key)
+          const set = (key: string, value: string | null) => (value ? next.set(key, value) : next.delete(key))
 
           if ('status' in patch) set('status', patch.status === 'all' ? null : (patch.status ?? null))
           if ('priority' in patch) set('priority', patch.priority?.toLowerCase() ?? null)

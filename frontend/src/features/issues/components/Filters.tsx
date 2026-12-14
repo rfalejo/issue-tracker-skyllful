@@ -94,7 +94,11 @@ export function FilterChips({ filters, setFilters, stats }: FilterProps & { stat
     )
 
   return (
-    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label="Filters">
+    <div
+      className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1"
+      role="group"
+      aria-label="Filters"
+    >
       {STATUS_TABS.map(({ key, label, count }) => (
         <button
           key={key}

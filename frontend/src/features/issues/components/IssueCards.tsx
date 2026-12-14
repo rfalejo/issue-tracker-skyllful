@@ -49,9 +49,13 @@ export function IssueCards({
               </div>
               <p className="mt-2 text-xs text-muted">
                 {resolved && issue.resolvedAt ? (
-                  <>Resolved <time dateTime={issue.resolvedAt}>{timeAgo(issue.resolvedAt, now)}</time></>
+                  <>
+                    Resolved <time dateTime={issue.resolvedAt}>{timeAgo(issue.resolvedAt, now)}</time>
+                  </>
                 ) : (
-                  <>Reported <time dateTime={issue.createdAt}>{timeAgo(issue.createdAt, now)}</time></>
+                  <>
+                    Reported <time dateTime={issue.createdAt}>{timeAgo(issue.createdAt, now)}</time>
+                  </>
                 )}
               </p>
             </div>

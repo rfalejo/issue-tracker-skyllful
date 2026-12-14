@@ -7,11 +7,11 @@
     <title>Skyllful Issue Tracker</title>
     <script>
       // Apply the saved or OS theme before first paint to avoid a flash.
-      (function () {
-        var saved = localStorage.getItem('theme');
-        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      })();
+      ;(function () {
+        var saved = localStorage.getItem('theme')
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      })()
     </script>
   </head>
   <body>

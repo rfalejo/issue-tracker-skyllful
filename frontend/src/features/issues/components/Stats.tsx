@@ -59,13 +59,18 @@ export function StatTiles({ stats }: { stats?: IssueStats }) {
     <section aria-label="Summary" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {stats
         ? tiles.map((t) => (
-            <div key={t.label} className="flex items-center gap-3 rounded-lg border border-border bg-surface p-4 shadow-card">
+            <div
+              key={t.label}
+              className="flex items-center gap-3 rounded-lg border border-border bg-surface p-4 shadow-card"
+            >
               <div className="min-w-0 flex-1">
                 <p className="text-sm text-muted">{t.label}</p>
                 <p className="mt-1 text-[28px] leading-none font-bold tabular-nums" style={{ color: t.color }}>
                   {t.value}
                 </p>
-                {t.bar !== undefined && <Bar value={t.bar} color={t.color === 'var(--success-text)' ? 'var(--success)' : t.color} />}
+                {t.bar !== undefined && (
+                  <Bar value={t.bar} color={t.color === 'var(--success-text)' ? 'var(--success)' : t.color} />
+                )}
               </div>
               {t.ring !== undefined && <Ring value={t.ring} />}
             </div>

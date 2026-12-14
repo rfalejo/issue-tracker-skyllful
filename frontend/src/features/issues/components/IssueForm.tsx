@@ -12,9 +12,11 @@ const TITLE_MAX = 200
 const DESCRIPTION_MAX = 4000
 
 const priorityStyles: Record<Priority, string> = {
-  Critical: 'peer-checked:border-[var(--dot-critical)] peer-checked:bg-[var(--badge-critical-bg)] peer-checked:text-[var(--badge-critical-fg)]',
+  Critical:
+    'peer-checked:border-[var(--dot-critical)] peer-checked:bg-[var(--badge-critical-bg)] peer-checked:text-[var(--badge-critical-fg)]',
   High: 'peer-checked:border-[var(--dot-high)] peer-checked:bg-[var(--badge-high-bg)] peer-checked:text-[var(--badge-high-fg)]',
-  Medium: 'peer-checked:border-[var(--dot-medium)] peer-checked:bg-[var(--badge-medium-bg)] peer-checked:text-[var(--badge-medium-fg)]',
+  Medium:
+    'peer-checked:border-[var(--dot-medium)] peer-checked:bg-[var(--badge-medium-bg)] peer-checked:text-[var(--badge-medium-fg)]',
   Low: 'peer-checked:border-[var(--dot-low)] peer-checked:bg-[var(--badge-low-bg)] peer-checked:text-[var(--badge-low-fg)]',
 }
 

@@ -1,12 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import {
-  api,
-  unwrap,
-  type CreateIssueRequest,
-  type Issue,
-  type IssuePage,
-  type IssueStats,
-} from '../../../api/client'
+import { api, unwrap, type CreateIssueRequest, type Issue, type IssuePage, type IssueStats } from '../../../api/client'
 import { useToast } from '../../../components/ui/Toast'
 import { issueKeys } from './queries'
 
@@ -50,15 +43,12 @@ export function useResolveIssue() {
       }
 
       const resolvedAt = new Date().toISOString()
-      const resolve = (i: Issue): Issue =>
-        i.id === issue.id ? { ...i, status: 'Resolved', resolvedAt } : i
+      const resolve = (i: Issue): Issue => (i.id === issue.id ? { ...i, status: 'Resolved', resolvedAt } : i)
 
       queryClient.setQueriesData<IssuePage>({ queryKey: issueKeys.lists }, (page) =>
         page ? { ...page, items: page.items.map(resolve) } : page,
       )
-      queryClient.setQueryData<Issue>(issueKeys.detail(issue.id), (detail) =>
-        detail ? resolve(detail) : detail,
-      )
+      queryClient.setQueryData<Issue>(issueKeys.detail(issue.id), (detail) => (detail ? resolve(detail) : detail))
       if (issue.status === 'Open') {
         const key = issue.priority.toLowerCase() as keyof IssueStats['openByPriority']
         queryClient.setQueryData<IssueStats>(issueKeys.stats, (stats) =>

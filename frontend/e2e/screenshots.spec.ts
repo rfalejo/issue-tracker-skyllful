@@ -49,9 +49,9 @@ for (const theme of ['light', 'dark'] as const) {
       const dialog = page.getByRole('dialog', { name: 'Add New Issue' })
       await dialog.getByLabel('Issue Title').fill('Server connection timeout in room 4B')
       await dialog.getByLabel('Category').selectOption({ label: 'SAP Asset Management' })
-      await dialog.getByLabel('Description').fill(
-        'Technician reports failed handshake with main server cluster during synchronization.',
-      )
+      await dialog
+        .getByLabel('Description')
+        .fill('Technician reports failed handshake with main server cluster during synchronization.')
       await dialog.getByText('High', { exact: true }).click()
       await shot(page, `desktop-add-issue-${theme}`)
 
@@ -71,7 +71,10 @@ for (const theme of ['light', 'dark'] as const) {
       await shot(page, `mobile-issue-detail-${theme}`)
 
       await page.getByRole('button', { name: 'Add issue' }).click()
-      await page.getByRole('dialog', { name: 'Add New Issue' }).getByLabel('Issue Title').fill('Server timeout in Room 4B')
+      await page
+        .getByRole('dialog', { name: 'Add New Issue' })
+        .getByLabel('Issue Title')
+        .fill('Server timeout in Room 4B')
       await shot(page, `mobile-add-issue-${theme}`)
 
       await openAnalytics(page)
@@ -85,7 +88,10 @@ for (const theme of ['light', 'dark'] as const) {
 test('resolve flow (desktop and mobile)', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ ...desktop, baseURL, colorScheme: 'light' })
   await page.goto('/issues?status=open')
-  await page.getByRole('button', { name: /Mark issue #\d+ as resolved/ }).nth(1).click()
+  await page
+    .getByRole('button', { name: /Mark issue #\d+ as resolved/ })
+    .nth(1)
+    .click()
   await expect(page.getByRole('status').filter({ hasText: 'marked as resolved' })).toBeVisible()
   await page.waitForTimeout(400)
   await shot(page, 'desktop-resolved-toast-light')
@@ -94,7 +100,10 @@ test('resolve flow (desktop and mobile)', async ({ browser, baseURL }) => {
   const phone = await browser.newPage({ ...mobile, baseURL, colorScheme: 'light' })
   await phone.goto('/issues')
   await expect(phone.getByRole('button', { name: /Mark issue #\d+ as resolved/ }).first()).toBeVisible()
-  await phone.getByRole('button', { name: /Mark issue #\d+ as resolved/ }).first().click()
+  await phone
+    .getByRole('button', { name: /Mark issue #\d+ as resolved/ })
+    .first()
+    .click()
   await expect(phone.getByRole('status').filter({ hasText: 'marked as resolved' })).toBeVisible()
   await phone.waitForTimeout(400)
   await shot(phone, 'mobile-resolved-toast-light')

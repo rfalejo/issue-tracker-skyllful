@@ -140,7 +140,7 @@ export function AnalyticsTiles({ current, previous, days }: { current: Summary; 
             )}
           </div>
           <DeltaLine delta={t.delta} period={period} />
-          <p className="mt-auto border-t border-border pt-2 text-xs text-muted [margin-top:0.75rem]">{t.note}</p>
+          <p className="[margin-top:0.75rem] mt-auto border-t border-border pt-2 text-xs text-muted">{t.note}</p>
         </div>
       ))}
     </section>

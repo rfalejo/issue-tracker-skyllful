@@ -2,7 +2,8 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test'
 
 export type Issue = { id: number; title: string; status: string; priority: string }
 
-export const uniqueTitle = (label: string) => `${label} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+export const uniqueTitle = (label: string) =>
+  `${label} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
 /** Creates an issue through the API, so a test does not depend on seed data. */
 export async function createIssue(

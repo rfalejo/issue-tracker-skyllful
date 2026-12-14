@@ -38,8 +38,7 @@ export function useIssues(filters: IssueFilters) {
 export function useIssue(id: number | null) {
   return useQuery({
     queryKey: issueKeys.detail(id ?? 0),
-    queryFn: async ({ signal }) =>
-      unwrap(await api.GET('/api/issues/{id}', { signal, params: { path: { id: id! } } })),
+    queryFn: async ({ signal }) => unwrap(await api.GET('/api/issues/{id}', { signal, params: { path: { id: id! } } })),
     enabled: id !== null,
     retry: false,
   })

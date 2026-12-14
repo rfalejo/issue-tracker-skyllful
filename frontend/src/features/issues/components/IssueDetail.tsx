@@ -58,7 +58,11 @@ export function IssueDetail({ id, backTo }: { id: number; backTo: string }) {
             <span className="mx-1.5">/</span>
             <span>Issue #{issue.id}</span>
           </nav>
-          <Link to={backTo} aria-label="Close details" className="grid size-8 place-items-center rounded-full text-muted hover:bg-surface-muted">
+          <Link
+            to={backTo}
+            aria-label="Close details"
+            className="grid size-8 place-items-center rounded-full text-muted hover:bg-surface-muted"
+          >
             <X className="size-5" />
           </Link>
         </div>

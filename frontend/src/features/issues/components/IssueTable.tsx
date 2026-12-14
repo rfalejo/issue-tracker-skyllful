@@ -15,12 +15,24 @@ export function IssueTable({ issues, searchString }: { issues: Issue[]; searchSt
       <table className="w-full text-sm">
         <thead className="border-b border-border bg-surface-muted">
           <tr>
-            <th scope="col" className={th}>Issue ID</th>
-            <th scope="col" className={th}>Title</th>
-            <th scope="col" className={th}>Priority</th>
-            <th scope="col" className={th}>Status</th>
-            <th scope="col" className={th}>Category</th>
-            <th scope="col" className={th}>Reported</th>
+            <th scope="col" className={th}>
+              Issue ID
+            </th>
+            <th scope="col" className={th}>
+              Title
+            </th>
+            <th scope="col" className={th}>
+              Priority
+            </th>
+            <th scope="col" className={th}>
+              Status
+            </th>
+            <th scope="col" className={th}>
+              Category
+            </th>
+            <th scope="col" className={th}>
+              Reported
+            </th>
             <th scope="col" className={th}>
               <span className="sr-only">Actions</span>
             </th>
@@ -31,7 +43,10 @@ export function IssueTable({ issues, searchString }: { issues: Issue[]; searchSt
             <tr key={issue.id} className="hover:bg-surface-muted/60">
               <td className="px-4 py-3 font-medium text-muted tabular-nums">#{issue.id}</td>
               <td className="max-w-[360px] px-4 py-3">
-                <Link to={`/issues/${issue.id}${searchString}`} className="font-medium hover:text-primary hover:underline">
+                <Link
+                  to={`/issues/${issue.id}${searchString}`}
+                  className="font-medium hover:text-primary hover:underline"
+                >
                   {issue.title}
                 </Link>
               </td>
