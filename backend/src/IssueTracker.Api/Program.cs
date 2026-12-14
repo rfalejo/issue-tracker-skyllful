@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using IssueTracker.Api.Data;
+using IssueTracker.Api.Features.Analytics;
 using IssueTracker.Api.Features.Categories;
 using IssueTracker.Api.Features.Issues;
 using Microsoft.EntityFrameworkCore;
@@ -47,6 +48,7 @@ app.MapHealthChecks("/health");
 var api = app.MapGroup("/api");
 api.MapIssueEndpoints();
 api.MapCategoryEndpoints();
+api.MapAnalyticsEndpoints();
 
 await app.InitializeDatabaseAsync();
 

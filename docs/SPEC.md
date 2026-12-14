@@ -209,7 +209,7 @@ Name      nvarchar(100) unique   Title        nvarchar(200)      not null
 
 ### 5.6 Analytics calculations
 
-The period is the last `days` days up to now (`days` must be 7, 30 or 90; anything else is a `400`). The previous period is the same length, immediately before it. `categoryId` limits everything to one category.
+The period is the last `days` calendar days in the user's time zone, including today, up to now (`days` must be 7, 30 or 90; anything else is a `400`). Using calendar days means the period lines up exactly with the daily trend. The previous period is the same number of days immediately before it. `categoryId` limits everything to one category; an unknown category is a `400`.
 
 | Number | Definition |
 | --- | --- |
@@ -224,6 +224,7 @@ The period is the last `days` days up to now (`days` must be 7, 30 or 90; anythi
 - **Time zone:** days are calendar days in the user's time zone. The frontend sends its IANA time zone (`Intl.DateTimeFormat().resolvedOptions().timeZone`), and the API groups by local day with `TimeZoneInfo`, which handles daylight saving changes inside a 90-day period. An unknown time zone is a `400`.
 - **Where it is calculated:** the endpoint loads `CreatedAt`, `ResolvedAt`, `Priority` and `CategoryId` for issues in both periods and calculates in memory in `AnalyticsCalculator`, which has no database code and is easy to test. This is fine up to tens of thousands of issues; beyond that the grouping would move into SQL.
 - **No data:** when nothing was resolved, median times are `null` and the UI shows "—" instead of 0.
+- **Response:** `period` (from, to, days, time zone), `current` and `previous` summaries, `daily`, `byCategory` (sorted by resolution rate, highest first) and `byPriority` (Critical to Low).
 - **Rounding:** rates are sent as fractions (0.75), and durations in hours with one decimal. The UI formats them: under 48 hours as hours ("3.8 h"), above that as days ("2.1 d").
 
 ## 6. Frontend
