@@ -1,4 +1,4 @@
-import { CircleCheck, CirclePlus, Clock, List, Plus, TriangleAlert } from 'lucide-react'
+import { ChartColumn, CircleCheck, CirclePlus, Clock, List, Plus, TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Outlet, useLocation, useSearchParams } from 'react-router'
 import type { IssueStats } from '../api/client'
@@ -46,6 +46,7 @@ export function Layout() {
 
 function Sidebar() {
   const active = useActiveNav()
+  const onAnalytics = useLocation().pathname.startsWith('/analytics')
   const openAddIssue = useAddIssue()
   const stats = useIssueStats().data
   const item = 'flex h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors'
@@ -76,6 +77,15 @@ function Sidebar() {
           <CirclePlus className="size-[18px]" aria-hidden />
           Add Issue
         </button>
+        <div className="my-3 border-t border-white/10" aria-hidden />
+        <Link
+          to="/analytics"
+          aria-current={onAnalytics ? 'page' : undefined}
+          className={cn(item, onAnalytics ? 'bg-success/10 text-white ring-1 ring-success/70' : idle)}
+        >
+          <ChartColumn className="size-[18px]" aria-hidden />
+          Analytics
+        </Link>
       </nav>
       <div className="border-t border-white/10 p-3">
         <ThemeSwitch className={cn(item, idle)} />
@@ -86,6 +96,7 @@ function Sidebar() {
 
 function BottomNav() {
   const active = useActiveNav()
+  const onAnalytics = useLocation().pathname.startsWith('/analytics')
   const openAddIssue = useAddIssue()
   const stats = useIssueStats().data
 
@@ -130,6 +141,17 @@ function BottomNav() {
         </button>
       </div>
       {tab('resolved', 'Resolved', '/issues?status=resolved', <CircleCheck className="size-6" aria-hidden />)}
+      <Link
+        to="/analytics"
+        aria-current={onAnalytics ? 'page' : undefined}
+        className={cn(
+          'flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium',
+          onAnalytics ? 'text-[#5fd49a]' : 'text-sidebar-fg',
+        )}
+      >
+        <ChartColumn className="size-6" aria-hidden />
+        Analytics
+      </Link>
     </nav>
   )
 }

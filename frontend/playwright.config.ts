@@ -17,12 +17,12 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      testMatch: /issues\.desktop\.spec\.ts/,
+      testMatch: /\.desktop\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
     {
       name: 'mobile',
-      testMatch: /issues\.mobile\.spec\.ts/,
+      testMatch: /\.mobile\.spec\.ts/,
       use: { ...devices['Pixel 7'] },
     },
     {

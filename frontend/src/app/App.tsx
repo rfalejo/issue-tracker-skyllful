@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router'
 import { ToastProvider } from '../components/ui/Toast'
 import { AddIssueProvider } from '../features/issues/components/AddIssueDialog'
+import { AnalyticsPage } from '../features/analytics/pages/AnalyticsPage'
 import { IssuesPage } from '../features/issues/pages/IssuesPage'
 import { Layout } from './Layout'
 import { ThemeProvider } from './theme'
@@ -24,6 +25,7 @@ export function App() {
                   <Route index element={<Navigate to="/issues" replace />} />
                   <Route path="issues" element={<IssuesPage />} />
                   <Route path="issues/:id" element={<IssuesPage />} />
+                  <Route path="analytics" element={<AnalyticsPage />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>
               </Routes>

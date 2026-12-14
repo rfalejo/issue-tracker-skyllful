@@ -266,8 +266,9 @@ frontend/src/
 │   ├── components/      # IssueTable, IssueCard, IssueDetail, IssueForm, StatsBar, Filters
 │   └── pages/           # IssuesPage
 ├── features/analytics/
-│   ├── hooks/           # useAnalytics
-│   ├── components/      # AnalyticsTiles, VolumeTrendChart, CategoryRates, PriorityBreakdown, ResolveTimeByPriority
+│   ├── hooks/           # useAnalytics, useAnalyticsFilters (period and category in the URL)
+│   ├── components/      # AnalyticsTiles, VolumeTrendChart, BarCharts (category rates, priority, time to resolve), ChartCard
+│   ├── format.ts        # durations ("3.8 h", "2.1 d"), percentages, dates
 │   └── pages/           # AnalyticsPage
 ├── components/ui/       # Button, Badge, Dialog, Sheet, Toast, Tabs (design system)
 └── styles/tokens.css    # colours, type scale and spacing for light and dark
@@ -291,9 +292,11 @@ One set of components with a breakpoint at about 768px:
 
 - Drawn as plain SVG and HTML in React components, with no charting library: there are four simple charts (one line chart, three kinds of horizontal bars).
 - Colours come from the design tokens and work in both themes. Resolved is green and open is blue, as in the list badges.
-- The trend chart uses straight lines between days, not smoothed curves, which would suggest values that are not in the data. Hovering or tapping a day shows its date and both counts.
-- Every chart has a text alternative: a visually hidden table with the same numbers, so screen readers get the data.
-- While loading, each card shows a placeholder of the same size, so the page does not jump.
+- The trend chart uses straight lines between days, not smoothed curves, which would suggest values that are not in the data. Hovering or tapping a day shows its date and both counts; with keyboard focus on the chart, the arrow keys move between days.
+- On the bar charts each bar is its own hover and focus target, and every bar shows its value at the end, so the tooltip is never the only way to read it.
+- Every chart has a "View as table" disclosure under it with the same numbers, for anyone who prefers figures, and for screen readers.
+- On first load each card shows a placeholder of the same size, so the page does not jump. When a filter changes, the charts keep their previous render, slightly faded, until the new numbers arrive.
+- The series colours (blue `#3B75B8`, green `#1FAF6B`) pass a colour-blindness separation check in both themes. The green is under 3:1 against white, which is why values are always printed beside the marks.
 
 ## 7. Running the project (Windows and Linux)
 
