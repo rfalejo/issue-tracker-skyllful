@@ -1,6 +1,6 @@
 # Skyllful Issue Tracker: Specification
 
-Mockups: [desktop](mockups/desktop.jpeg), [mobile](mockups/mobile.jpeg), [design system (light)](mockups/design_system_light.jpeg), [design system (dark)](mockups/design_system_dark.jpeg)
+Mockups: [desktop](mockups/desktop.jpeg), [mobile](mockups/mobile.jpeg), [design system (light)](mockups/design_system_light.jpeg), [design system (dark)](mockups/design_system_dark.jpeg), [desktop (v2)](mockups/v2/desktop-v2.jpeg), [analytics (v2)](mockups/v2/desktop-analytics-v2.jpeg)
 
 ## 1. Goal
 
@@ -29,6 +29,44 @@ Resolving is one-way: there is no undo or reopen.
 5. **Issue detail.** A split pane on desktop and a full screen on mobile, showing the description, priority, category, created time and resolved time.
 6. **Light and dark theme.** Both palettes come from the design system. The app follows the OS setting, and a toggle overrides it.
 
+### 2.3 Analytics
+
+A separate Analytics page, based on the [analytics mockup](mockups/v2/desktop-analytics-v2.jpeg). Every number on it is calculated from fields issues already have (priority, status, category, created time, resolved time). There are no targets or SLAs, because the domain does not define any.
+
+**Filters:** period (last 7, 30 or 90 days, default 30) and category. Both apply to everything on the page and are kept in the URL.
+
+| Element | What it shows | Mobile |
+| --- | --- | --- |
+| Tile: **Issues logged** | Issues created in the period, with "N resolved, M open" and the change from the previous period | 2×2 grid of tiles |
+| Tile: **Resolved** | Issues resolved in the period, with the change from the previous period | Same grid |
+| Tile: **Resolution rate** | Share of the issues created in the period that are resolved, as "12 of 16 resolved", with the change in percentage points | Same grid |
+| Tile: **Median time to resolve** | Median of resolved time minus created time, for issues resolved in the period, with the change from the previous period | Same grid |
+| **Volume trend** | Issues created and resolved per day, as two straight lines | Full width; date labels once a week |
+| **Resolution rate by category** | One bar per category: resolved / created, with the counts ("42/50") | Unchanged |
+| **Issues by priority** | One stacked bar per priority: resolved and open | Unchanged |
+| **Time to resolve by priority** | Median time to resolve per priority | Horizontal bars |
+
+The exact definitions are in section 5.6.
+
+### 2.4 Visual refresh (v2)
+
+Restyles the existing screens following the [v2 desktop mockup](mockups/v2/desktop-v2.jpeg). It adds no new features: everything below uses data the app already has. The v2 elements that are not applied are listed in section 3.
+
+| Change | Desktop | Mobile |
+| --- | --- | --- |
+| **Green as the main action colour** | "Add New Issue" button, active sidebar item and active status tab use the brand green | The centred "+" button turns green |
+| **Tinted badges** | Priority and Open badges get a light background with coloured text; Resolved stays solid green | Same badges on the cards |
+| **Counts in the navigation** | All Issues, Open and Resolved show their counts in the sidebar | Bottom bar badges: total on Issues, open count on Open, resolved count on Resolved |
+| **Dark mode switch** | An on/off switch at the bottom of the sidebar | The icon toggle in the page header stays |
+| **Labelled filters** | Dropdowns read "Priority: All priorities" and "Category: All categories" | Unchanged: filter chips |
+| **Page subtitle** | "Track, prioritize, and resolve team tickets" under the page title | Hidden |
+| **Resolution rate donut** | The Resolution Rate tile shows a ring instead of a bar | The summary card keeps its progress bar |
+| **New logo mark** | The v2 icon next to the wordmark in the sidebar | Same mark in the page header |
+
+- **Filled buttons** use the darker green already used by "Mark as Resolved" (`--success-strong`), since white text on the lighter brand green is hard to read.
+- **Logo:** the SVG of the new mark has to come from Skyllful. It is not redrawn from the mockup.
+- Both themes get the new styles: the dark theme already uses tinted badges, so the change there is mostly the green accents.
+
 ## 3. Out of scope
 
 | Item | Where it appears |
@@ -37,14 +75,21 @@ Resolving is one-way: there is no undo or reopen.
 | Resolution note | "View Resolution" button, resolved card summary. Resolved issues use "View Details" instead |
 | Editing or deleting an issue | Not in the mockups |
 | Reporter name | "Reporter" field in the detail pane |
-| Sign-in and user accounts | "Tech Lead, S. Miller" in the sidebar |
+| Sign-in and user accounts | "Tech Lead, S. Miller" in the sidebar; v2 "Alex Carter" profile and people button |
 | Assigned team or technician | Add-issue form, detail pane |
 | Notes and activity timeline | "Add Note" button, timeline in the detail pane |
-| Separate Dashboard page | Sidebar. The stat tiles on the list page cover it |
-| Settings, System Health | Sidebar |
+| Separate Dashboard page | Sidebar. The stat tiles on the list page cover it; trends live on the Analytics page |
+| SLA compliance and targets | Analytics mockup: "SLA Compliance" tile, "Target: <4.5 hrs", target line on the velocity chart. The domain has no targets; they need a business decision first |
+| Sparklines inside stat tiles | Analytics mockup. They repeat the volume trend chart |
+| Export report | Analytics mockup "Export Report" button; v2 list "Export" button |
+| Workspaces | v2 "Production Workspace" switcher and "Workspace /" breadcrumb |
+| Notifications | v2 bell button in the header |
+| View options (columns, density) | v2 "View options" button |
+| Trend figures on the list page | v2 "+5% vs last week", "80% complete" and sparklines on the stat tiles. Trends live on the Analytics page |
+| Settings, System Health | Sidebar (v1 and v2) |
 | Share button | Mobile detail screen. Filtered views already live in the URL |
 
-Navigation shrinks to match: the desktop sidebar and the mobile bottom bar contain **All Issues, Open, Resolved, Add Issue**, plus the theme toggle.
+Navigation shrinks to match: the desktop sidebar contains **All Issues, Open, Resolved, Add Issue, Analytics** and the dark mode switch. The mobile bottom bar contains **Issues, Open, Add Issue, Resolved, Analytics**; on mobile the theme toggle lives in the page header.
 
 ## 4. Architecture overview
 
@@ -108,9 +153,13 @@ IssueTracker.Api/
 │   │   ├── IssueEndpoints.cs  # route group
 │   │   ├── IssueDtos.cs       # request/response records
 │   │   └── IssueQueries.cs    # filtering, sorting, paging
-│   └── Categories/
-│       ├── Category.cs
-│       └── CategoryEndpoints.cs
+│   ├── Categories/
+│   │   ├── Category.cs
+│   │   └── CategoryEndpoints.cs
+│   └── Analytics/
+│       ├── AnalyticsEndpoints.cs
+│       ├── AnalyticsDtos.cs
+│       └── AnalyticsCalculator.cs  # pure calculations, no EF
 └── Common/
     └── Paging.cs
 ```
@@ -132,6 +181,7 @@ Name      nvarchar(100) unique   Title        nvarchar(200)      not null
 
 - Priority and status are stored as numbers so they sort by severity in SQL. The API sends them as strings (`"High"`, `"Open"`).
 - Index on `(Status, Priority DESC, CreatedAt DESC)` to match the default list order.
+- Indexes on `CreatedAt` and `ResolvedAt` for the analytics period queries (added with the analytics migration).
 - All timestamps are UTC. The frontend turns them into "14m ago".
 
 ### 5.4 Endpoints
@@ -144,6 +194,7 @@ Name      nvarchar(100) unique   Title        nvarchar(200)      not null
 | `POST` | `/api/issues/{id}/resolve` | Mark resolved and set `ResolvedAt` |
 | `GET` | `/api/issues/stats` | Totals by status, and open counts by priority |
 | `GET` | `/api/categories` | Category list for the form and filters |
+| `GET` | `/api/analytics?days=30&categoryId=&timeZone=Europe/Madrid` | Everything on the Analytics page in one response |
 | `GET` | `/health` | Liveness check |
 
 - Resolving an issue that is already resolved returns it unchanged with `200`, so a double click or two people resolving at once is harmless.
@@ -154,6 +205,26 @@ Name      nvarchar(100) unique   Title        nvarchar(200)      not null
 
 - **Categories** are inserted by a migration, so every environment has them.
 - **Sample issues** (about 15, a mix of priorities, categories and statuses) are inserted on startup in development and Docker, only when the `Issues` table is empty. This makes the first run look like the mockups.
+- **Sample history** (about 150 more issues spread over the last 90 days) is inserted at the same time, so the analytics charts have something to show. It is generated with a fixed random seed, so every fresh database looks the same. Most of it is resolved, and resolution times depend on priority (Critical fastest, Low slowest) so the charts show a realistic pattern. It is inserted before the hand-written issues, so those stay the newest. A separate setting, `Database:SeedSampleHistory`, turns it off.
+
+### 5.6 Analytics calculations
+
+The period is the last `days` days up to now (`days` must be 7, 30 or 90; anything else is a `400`). The previous period is the same length, immediately before it. `categoryId` limits everything to one category.
+
+| Number | Definition |
+| --- | --- |
+| Issues logged | Issues with `CreatedAt` in the period |
+| Resolved | Issues with `ResolvedAt` in the period, whenever they were created |
+| Resolution rate | Of the issues created in the period, the share resolved by the end of the period |
+| Median time to resolve | Median of `ResolvedAt − CreatedAt` for issues resolved in the period. Median, not average, so one long-open issue does not distort it |
+| Change from previous period | The same number for the previous period. Its resolution rate counts issues resolved by the end of the previous period, so both rates give issues the same amount of time |
+| Daily trend | Issues created and issues resolved per calendar day, one entry per day including days with zero |
+| By category / by priority | The same definitions, grouped |
+
+- **Time zone:** days are calendar days in the user's time zone. The frontend sends its IANA time zone (`Intl.DateTimeFormat().resolvedOptions().timeZone`), and the API groups by local day with `TimeZoneInfo`, which handles daylight saving changes inside a 90-day period. An unknown time zone is a `400`.
+- **Where it is calculated:** the endpoint loads `CreatedAt`, `ResolvedAt`, `Priority` and `CategoryId` for issues in both periods and calculates in memory in `AnalyticsCalculator`, which has no database code and is easy to test. This is fine up to tens of thousands of issues; beyond that the grouping would move into SQL.
+- **No data:** when nothing was resolved, median times are `null` and the UI shows "—" instead of 0.
+- **Rounding:** rates are sent as fractions (0.75), and durations in hours with one decimal. The UI formats them: under 48 hours as hours ("3.8 h"), above that as days ("2.1 d").
 
 ## 6. Frontend
 
@@ -177,6 +248,7 @@ No form library and no date library: there is one form with four fields, and `In
 | --- | --- | --- |
 | `/issues?status=open&priority=high&q=sync` | Table, with stat tiles and filters | Card list with filter chips |
 | `/issues/:id` | Same page, detail in the right-hand pane | Full-screen detail with a back button |
+| `/analytics?days=30&category=2` | Tiles in one row, trend chart with category bars beside it, priority charts below | Tiles 2×2, then every chart full width, one under another |
 
 "Add issue" opens over the list: a modal on desktop, a bottom sheet on mobile. Both use the same form component.
 
@@ -192,6 +264,10 @@ frontend/src/
 │   ├── hooks/           # useIssues, useIssue, useCreateIssue, useResolveIssue, useStats
 │   ├── components/      # IssueTable, IssueCard, IssueDetail, IssueForm, StatsBar, Filters
 │   └── pages/           # IssuesPage
+├── features/analytics/
+│   ├── hooks/           # useAnalytics
+│   ├── components/      # AnalyticsTiles, VolumeTrendChart, CategoryRates, PriorityBreakdown, ResolveTimeByPriority
+│   └── pages/           # AnalyticsPage
 ├── components/ui/       # Button, Badge, Dialog, Sheet, Toast, Tabs (design system)
 └── styles/tokens.css    # colours, type scale and spacing for light and dark
 ```
@@ -209,6 +285,14 @@ One set of components with a breakpoint at about 768px:
 
 - **Desktop:** sidebar on the left, table, split-pane detail, modal form.
 - **Mobile:** top search bar, filter chips, card list, bottom bar with a centred "+" button, bottom sheet form. Touch targets are at least 44px.
+
+### 6.6 Charts
+
+- Drawn as plain SVG and HTML in React components, with no charting library: there are four simple charts (one line chart, three kinds of horizontal bars).
+- Colours come from the design tokens and work in both themes. Resolved is green and open is blue, as in the list badges.
+- The trend chart uses straight lines between days, not smoothed curves, which would suggest values that are not in the data. Hovering or tapping a day shows its date and both counts.
+- Every chart has a text alternative: a visually hidden table with the same numbers, so screen readers get the data.
+- While loading, each card shows a placeholder of the same size, so the page does not jump.
 
 ## 7. Running the project (Windows and Linux)
 
@@ -250,10 +334,11 @@ These commands work unchanged in PowerShell and bash.
 ## 8. Quality and tooling
 
 - **Backend tests:** integration tests for each endpoint against SQL Server in Testcontainers: create, validation errors, filtering, paging, resolve, stats.
-- **End-to-end tests:** Playwright against the running Docker Compose stack, in a desktop and a mobile viewport: filtering through the URL, adding an issue (including validation errors), resolving from the table, card and detail screen, and the theme toggle. Each test creates its own issues, so tests run in parallel and do not depend on the sample data.
-- **Screenshots:** a separate Playwright project captures the main screens in light and dark themes into `docs/screenshots`, from a freshly seeded database.
+- **Analytics tests:** unit tests for `AnalyticsCalculator` with fixed timestamps (period boundaries, previous period, median, empty data, a daylight saving change), plus one integration test for the endpoint's parameters and response shape. The calculator tests need no database.
+- **End-to-end tests:** Playwright against the running Docker Compose stack, in a desktop and a mobile viewport: filtering through the URL, adding an issue (including validation errors), resolving from the table, card and detail screen, the theme toggle, and the Analytics page (tiles and charts render, period and category filters update the URL). Each test creates its own issues, so tests run in parallel and do not depend on the sample data.
+- **Screenshots:** a separate Playwright project captures the main screens, including Analytics, in light and dark themes into `docs/screenshots`, from a freshly seeded database.
 - **CI (not set up yet):** one GitHub Actions workflow that builds and tests both halves on each PR on Ubuntu, plus a Windows job that builds both halves. Testcontainers and Docker Compose need Linux containers, so integration and end-to-end tests run on Ubuntu only.
-- **Accessibility:** status is never shown by colour alone (badges include text), form fields have labels, and the modal and sheet trap focus.
+- **Accessibility:** status is never shown by colour alone (badges include text), form fields have labels, and the modal and sheet trap focus. Badge and button text keeps at least 4.5:1 contrast in both themes, including the tinted v2 badges. The dark mode switch is a `role="switch"` button with `aria-checked`.
 
 ## 9. Build order
 
@@ -265,3 +350,17 @@ These commands work unchanged in PowerShell and bash.
 6. Add-issue modal and sheet.
 7. Detail pane and screen, resolve with optimistic update.
 8. Stats, dark theme, Docker images for API and frontend, README.
+
+### Visual refresh (second phase)
+
+Done before Analytics, so the new page is built in the new style.
+
+9. Tokens and components: green accents, tinted badges, labelled filters, page subtitle, dark mode switch, logo mark (once the SVG is available).
+10. Navigation counts, the resolution rate donut, updated end-to-end selectors and screenshots.
+
+### Analytics (third phase)
+
+11. Sample history generator and the `CreatedAt` / `ResolvedAt` indexes.
+12. `AnalyticsCalculator` with its unit tests, then the `/api/analytics` endpoint and its integration test.
+13. Analytics page: filters, tiles, then the four charts, desktop and mobile.
+14. Navigation (sidebar and bottom bar), end-to-end tests, screenshots, README.
