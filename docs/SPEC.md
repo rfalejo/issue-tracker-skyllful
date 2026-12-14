@@ -105,7 +105,7 @@ Navigation shrinks to match: the desktop sidebar contains **All Issues, Open, Re
 ```
 
 - In development, Vite proxies `/api` to the API, so there is no CORS setup.
-- `docker compose up` starts SQL Server, the API and the built frontend (served by nginx, which also proxies `/api`).
+- `docker compose up` starts SQL Server, the API and the built frontend (served by nginx, which also proxies `/api` to `API_UPSTREAM`, `http://api:8080` by default).
 
 ### Repository layout
 
