@@ -139,3 +139,4 @@ global.json                      .NET SDK version and test runner
 - [AGENTS.md](AGENTS.md): testing rules, code rules and conventions, for people and coding agents.
 - [docs/mockups](docs/mockups): the original designs.
 - [docs/screenshots](docs/screenshots): the app in light and dark themes, captured by Playwright.
+- [ai-sessions](ai-sessions): the redacted transcript of the Claude Code session that built the project.
