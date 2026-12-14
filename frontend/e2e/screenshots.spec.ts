@@ -19,8 +19,10 @@ async function shot(page: Page, name: string) {
 
 /** The app scrolls inside <main>, so a whole-page capture means growing the viewport to fit it. */
 async function fitViewportToContent(page: Page) {
-  const height = await page.getByRole('main').evaluate((main) => main.scrollHeight)
-  await page.setViewportSize({ width: page.viewportSize()!.width, height })
+  const { width, height } = await page
+    .getByRole('main')
+    .evaluate((main) => ({ width: window.innerWidth, height: main.scrollHeight }))
+  await page.setViewportSize({ width, height })
   await page.waitForTimeout(300) // let the charts re-measure
 }
 

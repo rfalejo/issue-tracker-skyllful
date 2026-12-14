@@ -1,18 +1,18 @@
 import { Dialog } from 'radix-ui'
 import { X } from 'lucide-react'
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
+import { AddIssueContext } from '../hooks/useAddIssue'
 import { IssueForm } from './IssueForm'
-
-const AddIssueContext = createContext<(() => void) | null>(null)
 
 /** Holds the add-issue overlay so the sidebar, bottom bar and page can all open it. */
 export function AddIssueProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const navigate = useNavigate()
+  const openDialog = useCallback(() => setOpen(true), [])
 
   return (
-    <AddIssueContext.Provider value={() => setOpen(true)}>
+    <AddIssueContext.Provider value={openDialog}>
       {children}
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
@@ -47,10 +47,4 @@ export function AddIssueProvider({ children }: { children: ReactNode }) {
       </Dialog.Root>
     </AddIssueContext.Provider>
   )
-}
-
-export function useAddIssue() {
-  const open = useContext(AddIssueContext)
-  if (!open) throw new Error('useAddIssue must be used inside AddIssueProvider')
-  return open
 }

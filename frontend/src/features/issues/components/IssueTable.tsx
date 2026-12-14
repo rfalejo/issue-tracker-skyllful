@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import type { Issue } from '../../../api/client'
-import { buttonClass } from '../../../components/ui/Button'
+import { buttonClass } from '../../../components/ui/buttonClass'
 import { PriorityBadge, StatusBadge } from '../../../components/ui/Badge'
 import { timeAgo, useNow } from '../../../lib/time'
 import { ResolveButton } from './ResolveButton'

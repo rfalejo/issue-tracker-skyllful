@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query'
 import { api, unwrap } from '../../../api/client'
 import { toApiStatus, type IssueFilters } from './useIssueFilters'
 
@@ -38,8 +38,10 @@ export function useIssues(filters: IssueFilters) {
 export function useIssue(id: number | null) {
   return useQuery({
     queryKey: issueKeys.detail(id ?? 0),
-    queryFn: async ({ signal }) => unwrap(await api.GET('/api/issues/{id}', { signal, params: { path: { id: id! } } })),
-    enabled: id !== null,
+    queryFn:
+      id === null
+        ? skipToken
+        : async ({ signal }) => unwrap(await api.GET('/api/issues/{id}', { signal, params: { path: { id } } })),
     retry: false,
   })
 }

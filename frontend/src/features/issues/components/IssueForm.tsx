@@ -95,6 +95,8 @@ export function IssueForm({ onCreated, onCancel }: { onCreated: (issue: Issue) =
           onChange={(e) => setTitle(e.target.value)}
           aria-invalid={!!errors.title}
           aria-describedby={describedBy('title')}
+          // The form only renders inside the dialog that just opened, so focusing its first field is expected.
+          // oxlint-disable-next-line jsx-a11y/no-autofocus
           autoFocus
         />
         {fieldError('title')}

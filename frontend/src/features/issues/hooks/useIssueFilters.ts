@@ -63,3 +63,7 @@ export function useIssueFilters() {
 export function toApiStatus(status: StatusFilter): IssueStatus | undefined {
   return status === 'open' ? 'Open' : status === 'resolved' ? 'Resolved' : undefined
 }
+
+export function hasActiveFilters(filters: IssueFilters) {
+  return filters.priority !== null || filters.categoryId !== null || filters.search !== ''
+}

@@ -8,7 +8,9 @@ export function useElementWidth<T extends HTMLElement>() {
   useEffect(() => {
     const element = ref.current
     if (!element) return
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.floor(entry.contentRect.width)))
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setWidth(Math.floor(entry.contentRect.width))
+    })
     observer.observe(element)
     return () => observer.disconnect()
   }, [])

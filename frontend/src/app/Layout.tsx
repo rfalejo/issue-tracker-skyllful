@@ -4,7 +4,7 @@ import { Link, Outlet, useLocation, useSearchParams } from 'react-router'
 import type { IssueStats } from '../api/client'
 import { Logo } from '../components/Logo'
 import { ThemeSwitch } from '../components/ThemeToggle'
-import { useAddIssue } from '../features/issues/components/AddIssueDialog'
+import { useAddIssue } from '../features/issues/hooks/useAddIssue'
 import { useIssueStats } from '../features/issues/hooks/queries'
 import { cn } from '../lib/cn'
 
@@ -102,7 +102,7 @@ function BottomNav() {
 
   const tab = (key: NavKey, label: string, to: string, icon: ReactNode) => {
     const isActive = active === key
-    const count = stats && NAV.find((n) => n.key === key)!.count(stats)
+    const count = stats && NAV.find((n) => n.key === key)?.count(stats)
     return (
       <Link
         to={to}

@@ -1,12 +1,11 @@
 import { Toast as RadixToast } from 'radix-ui'
 import { CircleAlert, CircleCheck } from 'lucide-react'
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
+import { ToastContext, type ToastInput } from './useToast'
 
-type ToastInput = { title: string; variant?: 'success' | 'error' }
 type ToastItem = ToastInput & { id: number }
 
-const ToastContext = createContext<((toast: ToastInput) => void) | null>(null)
 let nextId = 1
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -44,10 +43,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <RadixToast.Viewport className="fixed top-3 left-1/2 z-[100] flex w-[min(92vw,420px)] -translate-x-1/2 flex-col gap-2 outline-none" />
     </RadixToast.Provider>
   )
-}
-
-export function useToast() {
-  const show = useContext(ToastContext)
-  if (!show) throw new Error('useToast must be used inside ToastProvider')
-  return show
 }

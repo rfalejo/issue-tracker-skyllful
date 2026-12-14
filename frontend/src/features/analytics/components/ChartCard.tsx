@@ -59,11 +59,11 @@ export function DataTable({ head, rows }: { head: string[]; rows: Array<Array<st
           <tr key={String(row[0])} className="border-b border-border/60">
             {row.map((cell, i) =>
               i === 0 ? (
-                <th key={i} scope="row" className="py-1.5 text-left font-normal">
+                <th key={head[i]} scope="row" className="py-1.5 text-left font-normal">
                   {cell}
                 </th>
               ) : (
-                <td key={i} className="py-1.5 text-right">
+                <td key={head[i]} className="py-1.5 text-right">
                   {cell}
                 </td>
               ),
@@ -88,11 +88,3 @@ export function LegendItem({ color, label, kind }: { color: string; label: strin
     </span>
   )
 }
-
-/** Chart colours, from the design tokens. Created/open = blue, resolved = green (as in the badges). */
-export const SERIES = {
-  created: 'var(--primary)',
-  open: 'var(--primary)',
-  resolved: 'var(--success)',
-  track: 'var(--border)',
-} as const

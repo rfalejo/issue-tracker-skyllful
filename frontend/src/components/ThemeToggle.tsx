@@ -1,5 +1,5 @@
 import { Moon, Sun } from 'lucide-react'
-import { useTheme } from '../app/theme'
+import { useTheme } from '../app/useTheme'
 import { cn } from '../lib/cn'
 
 /** Icon button used in the mobile header. */

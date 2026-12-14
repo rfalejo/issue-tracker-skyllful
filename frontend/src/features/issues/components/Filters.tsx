@@ -10,10 +10,6 @@ type FilterProps = {
   setFilters: (patch: Partial<IssueFilters>) => void
 }
 
-export function hasActiveFilters(filters: IssueFilters) {
-  return filters.priority !== null || filters.categoryId !== null || filters.search !== ''
-}
-
 export function PrioritySelect({ filters, setFilters, className }: FilterProps & { className?: string }) {
   return (
     <LabeledSelect

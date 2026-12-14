@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api, unwrap, type CreateIssueRequest, type Issue, type IssuePage, type IssueStats } from '../../../api/client'
-import { useToast } from '../../../components/ui/Toast'
+import { useToast } from '../../../components/ui/useToast'
 import { issueKeys } from './queries'
 
 export function useCreateIssue() {

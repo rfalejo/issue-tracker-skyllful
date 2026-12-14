@@ -11,7 +11,7 @@ export function formatPercent(rate: number | null | undefined): string {
 
 /** "Nov 15" in the user's locale. Dates from the API are calendar days ("2026-11-15"). */
 export function formatDay(date: string, withWeekday = false): string {
-  const [y, m, d] = date.split('-').map(Number)
+  const [y = 1970, m = 1, d = 1] = date.split('-').map(Number)
   return new Date(y, m - 1, d).toLocaleDateString(undefined, {
     month: 'short',
     day: 'numeric',

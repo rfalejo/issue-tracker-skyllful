@@ -1,8 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { ThemeContext, type Theme } from './useTheme'
 
-type Theme = 'light' | 'dark'
-
-const ThemeContext = createContext<{ theme: Theme; toggle: () => void } | null>(null)
 const media = () => window.matchMedia('(prefers-color-scheme: dark)')
 
 /** Follows the OS setting until the user picks a theme with the toggle. */
@@ -32,11 +30,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  return <ThemeContext.Provider value={{ theme, toggle }}>{children}</ThemeContext.Provider>
-}
-
-export function useTheme() {
-  const context = useContext(ThemeContext)
-  if (!context) throw new Error('useTheme must be used inside ThemeProvider')
-  return context
+  const value = useMemo(() => ({ theme, toggle }), [theme, toggle])
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }

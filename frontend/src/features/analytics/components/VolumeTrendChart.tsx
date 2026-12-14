@@ -1,7 +1,8 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useElementWidth } from '../../../lib/useElementWidth'
 import { formatDay } from '../format'
-import { ChartCard, DataTable, LegendItem, SERIES } from './ChartCard'
+import { SERIES } from '../series'
+import { ChartCard, DataTable, LegendItem } from './ChartCard'
 
 type Day = { date: string; created: number; resolved: number }
 
@@ -13,7 +14,7 @@ function niceTicks(max: number): number[] {
   const target = Math.max(max, 4)
   const rough = target / 4
   const magnitude = 10 ** Math.floor(Math.log10(rough))
-  const step = [1, 2, 5, 10].map((m) => m * magnitude).find((s) => s >= rough)!
+  const step = [1, 2, 5].map((m) => m * magnitude).find((s) => s >= rough) ?? 10 * magnitude
   const top = Math.ceil(target / step) * step
   return Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step)
 }
@@ -36,7 +37,7 @@ export function VolumeTrendChart({ days, dimmed, className }: { days: Day[]; dim
   const plotW = Math.max(0, width - M.left - M.right)
   const plotH = HEIGHT - M.top - M.bottom
   const ticks = niceTicks(Math.max(0, ...days.map((d) => Math.max(d.created, d.resolved))))
-  const yMax = ticks[ticks.length - 1]
+  const yMax = ticks.at(-1) ?? 1
   const x = (i: number) => M.left + (days.length <= 1 ? plotW / 2 : (i / (days.length - 1)) * plotW)
   const y = (v: number) => M.top + plotH - (v / yMax) * plotH
   const path = (key: 'created' | 'resolved') =>
@@ -137,7 +138,7 @@ export function VolumeTrendChart({ days, dimmed, className }: { days: Day[]; dim
               (['created', 'resolved'] as const).map((key) => (
                 <circle
                   key={key}
-                  cx={x(active!)}
+                  cx={x(active ?? 0)}
                   cy={y(current[key])}
                   r={4.5}
                   fill={SERIES[key]}

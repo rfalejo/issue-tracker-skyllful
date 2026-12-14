@@ -2,7 +2,8 @@ import { useState, type ReactNode } from 'react'
 import type { components } from '../../../api/schema'
 import { PriorityDot } from '../../../components/ui/Badge'
 import { formatDuration, formatPercent } from '../format'
-import { ChartCard, DataTable, LegendItem, SERIES } from './ChartCard'
+import { SERIES } from '../series'
+import { ChartCard, DataTable, LegendItem } from './ChartCard'
 
 type CategoryBreakdown = components['schemas']['CategoryBreakdown']
 type PriorityBreakdown = components['schemas']['PriorityBreakdown']
