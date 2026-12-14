@@ -20,6 +20,8 @@ Every screen in light and dark themes: [docs/screenshots](docs/screenshots).
 
 </details>
 
+**Hosted demo:** https://skyllful-challenge.rfalejo.dev, until 2026-12-28. Ask for the access token. See [docs/AZURE.md](docs/AZURE.md).
+
 **Contents:** [Quick start](#quick-start) · [Features](#features) · [Develop locally](#develop-locally) · [Tests and checks](#tests-and-checks) · [Project layout](#project-layout) · [Documentation](#documentation)
 
 ## Quick start
@@ -133,6 +135,7 @@ global.json                      .NET SDK version and test runner
 ## Documentation
 
 - [docs/SPEC.md](docs/SPEC.md): features, architecture and the decisions behind them. Read this first.
+- [docs/AZURE.md](docs/AZURE.md): the hosted demo on Azure, how to redeploy it and when it is deleted.
 - [AGENTS.md](AGENTS.md): testing rules, code rules and conventions, for people and coding agents.
 - [docs/mockups](docs/mockups): the original designs.
 - [docs/screenshots](docs/screenshots): the app in light and dark themes, captured by Playwright.
