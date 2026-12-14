@@ -1,58 +1,73 @@
 # Skyllful Issue Tracker
 
-A small issue tracker: view a list of issues, add an issue and mark an issue as resolved, with an analytics page on resolution performance. Built with React, a .NET 10 API and SQL Server.
+[![CI](https://github.com/rfalejo/issue-tracker-skyllful/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rfalejo/issue-tracker-skyllful/actions/workflows/ci.yml)
 
-The full feature list and architecture are in [docs/SPEC.md](docs/SPEC.md). The original designs are in [docs/mockups](docs/mockups). Testing rules, code rules and conventions for contributors (people and coding agents) are in [AGENTS.md](AGENTS.md).
+A small issue tracker: list issues, add one, mark it as resolved, and see how quickly issues get resolved. React frontend, .NET 10 API, SQL Server.
 
 | Desktop | Mobile |
 | --- | --- |
 | ![Issues list on desktop](docs/screenshots/desktop-issues-light.png) | ![Issues list on mobile](docs/screenshots/mobile-issues-light.png) |
+
+<details>
+<summary>More screenshots</summary>
+
+| Desktop | Mobile |
+| --- | --- |
 | ![Issue detail on desktop, dark theme](docs/screenshots/desktop-issue-detail-dark.png) | ![Add issue bottom sheet on mobile](docs/screenshots/mobile-add-issue-light.png) |
 | ![Analytics on desktop](docs/screenshots/desktop-analytics-light.png) | ![Analytics on mobile, dark theme](docs/screenshots/mobile-analytics-dark.png) |
 
-More screenshots, in light and dark themes, are in [docs/screenshots](docs/screenshots).
+Every screen in light and dark themes: [docs/screenshots](docs/screenshots).
 
-## Features
+</details>
 
-- Issue list: a table on desktop, cards on mobile. Open issues come first, sorted by priority.
-- Add an issue in a modal (desktop) or bottom sheet (mobile): title, category, description, priority.
-- Mark an issue as resolved from the list, the card checkbox or the detail view. The UI updates straight away and rolls back if the request fails.
-- Status tabs with counts, priority and category filters, and text search. Filters are kept in the URL.
-- Summary numbers: open, resolved and resolution rate.
-- Issue detail in a split pane (desktop) or full screen (mobile).
-- Analytics for the last 7, 30 or 90 days, for all categories or one: issues logged, resolved, resolution rate and median time to resolve (each against the previous period), a daily trend, and breakdowns by category and priority. Every chart can also be read as a table.
-- Light and dark theme, following the OS setting, with a toggle.
+**Contents:** [Quick start](#quick-start) · [Features](#features) · [Develop locally](#develop-locally) · [Tests and checks](#tests-and-checks) · [Project layout](#project-layout) · [Documentation](#documentation)
 
-## Run it with Docker
+## Quick start
 
-Requirements: Docker Desktop with the WSL 2 backend (Windows) or Docker Engine with the Compose plugin (Linux), on an x64 machine.
+You need Docker: Docker Desktop with the WSL 2 backend on Windows, or Docker Engine with the Compose plugin on Linux, on an x64 machine.
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-On Windows PowerShell, use `Copy-Item .env.example .env` for the first step.
+On Windows PowerShell, the first command is `Copy-Item .env.example .env`. Then open http://localhost:8080.
 
-| What | URL |
+| Service | Address |
 | --- | --- |
 | App | http://localhost:8080 |
 | API reference (Scalar) | http://localhost:5080/scalar |
 | OpenAPI document | http://localhost:5080/openapi/v1.json |
 | SQL Server | `localhost,1433`, user `sa`, password from `.env` |
 
-The SQL Server container runs the **Developer edition** and accepts its EULA through `ACCEPT_EULA=Y` in [docker-compose.yml](docker-compose.yml). Developer edition is licensed for development and testing only.
+- **Sample data:** on first start the API creates the database and adds 16 hand-written issues plus 150 generated ones spread over the last 90 days, so the analytics have a history. The generated issues are the same on every start; turn them off with `Database__SeedSampleHistory=false`.
+- **Fresh start:** `docker compose down -v` deletes the database; the next `docker compose up --build` seeds it again.
+- **SQL Server licence:** the container runs the Developer edition and accepts its EULA through `ACCEPT_EULA=Y` in [docker-compose.yml](docker-compose.yml). Developer edition is for development and testing only.
 
-On first start the API applies the database migrations and adds sample data: 16 hand-written issues plus 150 generated ones spread over the last 90 days, so the analytics have a history to show. The generated history is fixed (seeded random numbers) and can be turned off with `Database__SeedSampleHistory=false`. To start again from a fresh database:
+## Features
 
-```bash
-docker compose down -v
-docker compose up --build
-```
+**Issues**
+
+- A table on desktop and cards on mobile. Open issues come first, highest priority first.
+- Status tabs with counts, priority and category filters, and text search. Filters live in the URL, so a filtered view can be shared.
+- Add an issue in a modal (desktop) or a bottom sheet (mobile): title, category, description and priority.
+- Mark an issue as resolved from the table, the card checkbox or the detail view. The list updates at once and rolls back if the request fails.
+- Issue detail in a split pane (desktop) or full screen (mobile), and summary numbers: open, resolved and resolution rate.
+
+**Analytics**
+
+- The last 7, 30 or 90 days, for all categories or one.
+- Issues logged, resolved, resolution rate and median time to resolve, each compared with the previous period.
+- A daily trend, and breakdowns by category and by priority. Every chart can also be read as a table.
+
+**Everywhere**
+
+- Light and dark themes, following the OS setting, with a toggle.
+- Keyboard and screen reader support: labelled controls, focus kept inside dialogs, status shown in text as well as colour.
 
 ## Develop locally
 
-Run SQL Server in Docker and the API and frontend on your machine. These commands work in PowerShell and bash.
+Run SQL Server in Docker, and the API and frontend on your machine. You need the .NET 10 SDK and Node.js 24 or later. These commands work in PowerShell and bash.
 
 ```bash
 docker compose up -d db
@@ -61,80 +76,42 @@ npm --prefix frontend install
 npm --prefix frontend run dev
 ```
 
-- The API runs on http://localhost:5080 in the `Development` environment, and applies migrations and sample data on startup.
-- The frontend runs on http://localhost:5173 and proxies `/api` to the API.
-- Requirements: .NET 10 SDK and Node.js 24 or later.
+The API runs on http://localhost:5080 and applies migrations and sample data on startup. The frontend runs on http://localhost:5173 and sends `/api` requests to the API. If the full stack is running, stop its `api` and `web` containers first: they use the same ports.
 
-Stop the `api` and `web` containers first if the full stack is running, since they use the same ports.
+| Task | Command |
+| --- | --- |
+| Install the pre-commit hooks (once) | `npm install` at the repository root |
+| Regenerate the frontend API types after changing endpoints or DTOs (API running) | `npm --prefix frontend run gen:api` |
+| Add a database migration (run `dotnet tool restore` in `backend/` once) | `dotnet ef migrations add <Name> --project src/IssueTracker.Api --output-dir Data/Migrations`, from `backend/` |
+| Fix frontend formatting | `npm --prefix frontend run format` |
+| Fix backend formatting and style | `dotnet format backend/IssueTracker.slnx` |
 
-After changing API endpoints or DTOs, regenerate the frontend types while the API is running:
+The pre-commit hooks ([lefthook](https://lefthook.dev/)) format and lint the files you stage. To make `git blame` skip formatting-only commits, run `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
-```bash
-npm --prefix frontend run gen:api
-```
+## Tests and checks
 
-To add a database migration:
+| Check | Command | Needs |
+| --- | --- | --- |
+| Frontend: format, lint, types and build | `npm --prefix frontend run check` | |
+| Backend: format and code style | `dotnet format backend/IssueTracker.slnx --verify-no-changes` | |
+| API tests: integration tests and analytics unit tests | `dotnet test --solution backend/IssueTracker.slnx` | Docker running |
+| End-to-end tests, desktop and mobile | `npm --prefix frontend run e2e` | The stack, rebuilt: `docker compose up -d --build --wait` |
+| Screenshots into `docs/screenshots` | `npm --prefix frontend run screenshots` | A fresh stack: `docker compose down -v`, then the command above |
 
-```bash
-cd backend
-dotnet tool restore
-dotnet ef migrations add <Name> --project src/IssueTracker.Api --output-dir Data/Migrations
-```
+- **API tests** call the real API, backed by SQL Server in a throwaway container ([Testcontainers](https://dotnet.testcontainers.org/)).
+- **End-to-end tests** use [Playwright](https://playwright.dev/) ([frontend/e2e](frontend/e2e)). Before the first run, install the browser: `npx playwright install chromium` in `frontend/`. To test against the Vite dev server instead, set `E2E_BASE_URL=http://localhost:5173`.
+- **The backend build** uses the recommended .NET analyzers and treats warnings as errors. The style rules are in [.editorconfig](.editorconfig) and [backend/.editorconfig](backend/.editorconfig).
 
-## Code quality
+### Continuous integration
 
-The coding rules are in [AGENTS.md](AGENTS.md). Run `npm install` once at the repository root to install the pre-commit hooks ([lefthook](https://lefthook.dev/)): they format and lint the staged files.
+[GitHub Actions](.github/workflows/ci.yml) runs on every push to `main` and on every pull request:
 
-```bash
-npm install
-```
+1. **Backend:** format check, build and API tests (Ubuntu).
+2. **Frontend:** format, lint, types and build (Ubuntu).
+3. **Windows build:** builds both halves and runs the frontend checks. Tests need Linux containers, so they run on Ubuntu only.
+4. **End-to-end:** starts the Docker Compose stack and runs the Playwright tests, after the backend and frontend jobs pass.
 
-The same checks by hand:
-
-```bash
-npm --prefix frontend run check
-dotnet format backend/IssueTracker.slnx --verify-no-changes
-```
-
-- `check` runs Prettier, oxlint, the TypeScript compiler and the production build. `npm --prefix frontend run format` fixes formatting.
-- The backend builds with the recommended .NET analyzers and treats warnings as errors. Style rules live in [.editorconfig](.editorconfig) and [backend/.editorconfig](backend/.editorconfig); `dotnet format backend/IssueTracker.slnx` fixes most of them.
-- To make `git blame` skip formatting-only commits: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
-
-[GitHub Actions](.github/workflows/ci.yml) runs all checks and tests on pushes to `main` and on pull requests, and Dependabot proposes weekly dependency updates.
-
-## Tests
-
-### API tests
-
-xUnit integration tests that call the real API, backed by SQL Server in a throwaway container ([Testcontainers](https://dotnet.testcontainers.org/)), plus unit tests for the analytics calculations. Docker must be running.
-
-```bash
-dotnet test --solution backend/IssueTracker.slnx
-```
-
-### End-to-end tests
-
-[Playwright](https://playwright.dev/) tests in [frontend/e2e](frontend/e2e) run against the Docker Compose stack, in a desktop and a mobile viewport.
-
-```bash
-docker compose up -d --build --wait
-cd frontend
-npm install
-npx playwright install chromium
-npm run e2e
-```
-
-To run them against the Vite dev server instead, set `E2E_BASE_URL=http://localhost:5173`.
-
-### Screenshots
-
-The images in [docs/screenshots](docs/screenshots) are captured by Playwright from the running app. Recapture them on a fresh database:
-
-```bash
-docker compose down -v
-docker compose up -d --build --wait
-npm --prefix frontend run screenshots
-```
+Dependabot proposes grouped dependency updates every week.
 
 ## Project layout
 
@@ -148,7 +125,14 @@ frontend/
 docs/                            spec, mockups, screenshots
 .github/                         CI workflow and Dependabot
 AGENTS.md                        testing rules, code rules and conventions
-lefthook.yml                     pre-commit hooks (installed by npm install at the root)
+lefthook.yml                     pre-commit hooks
 docker-compose.yml               SQL Server, API and web
 global.json                      .NET SDK version and test runner
 ```
+
+## Documentation
+
+- [docs/SPEC.md](docs/SPEC.md): features, architecture and the decisions behind them. Read this first.
+- [AGENTS.md](AGENTS.md): testing rules, code rules and conventions, for people and coding agents.
+- [docs/mockups](docs/mockups): the original designs.
+- [docs/screenshots](docs/screenshots): the app in light and dark themes, captured by Playwright.
