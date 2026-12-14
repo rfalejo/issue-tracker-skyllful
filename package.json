@@ -1,0 +1,14 @@
+{
+  "name": "issue-tracker-skyllful",
+  "private": true,
+  "description": "Repository tooling only (git hooks). The app lives in frontend/ and backend/.",
+  "scripts": {
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "lefthook": "^2.3.2"
+  },
+  "allowScripts": {
+    "lefthook": false
+  }
+}

@@ -1,0 +1,22 @@
+# Git hooks: fast checks on staged files only. CI runs the full set.
+# Installed by `npm install` at the repository root.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: prettier
+      root: frontend/
+      glob: "*.{ts,tsx,js,mjs,css,json,html}"
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: oxlint
+      root: frontend/
+      glob: "*.{ts,tsx,js,mjs}"
+      run: npx oxlint --deny-warnings {staged_files}
+
+    - name: dotnet format
+      root: backend/
+      glob: "*.cs"
+      # Whitespace only: style rules need a full build, which CI and `dotnet build` cover.
+      run: dotnet format whitespace IssueTracker.slnx --include {staged_files}
+      stage_fixed: true
