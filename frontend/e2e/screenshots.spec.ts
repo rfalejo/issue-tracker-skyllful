@@ -1,5 +1,6 @@
 import { devices, expect, test, type Page } from '@playwright/test'
 import path from 'node:path'
+import { settled, toast } from './helpers'
 
 /**
  * Captures live screenshots of the running app into docs/screenshots.
@@ -23,7 +24,7 @@ async function fitViewportToContent(page: Page) {
     .getByRole('main')
     .evaluate((main) => ({ width: window.innerWidth, height: main.scrollHeight }))
   await page.setViewportSize({ width, height })
-  await page.waitForTimeout(300) // let the charts re-measure
+  await settled(page) // let the charts re-measure
 }
 
 async function openAnalytics(page: Page) {
@@ -94,8 +95,8 @@ test('resolve flow (desktop and mobile)', async ({ browser, baseURL }) => {
     .getByRole('button', { name: /Mark issue #\d+ as resolved/ })
     .nth(1)
     .click()
-  await expect(page.getByRole('status').filter({ hasText: 'marked as resolved' })).toBeVisible()
-  await page.waitForTimeout(400)
+  await expect(toast(page, 'marked as resolved')).toBeVisible()
+  await settled(page)
   await shot(page, 'desktop-resolved-toast-light')
   await page.close()
 
@@ -106,8 +107,8 @@ test('resolve flow (desktop and mobile)', async ({ browser, baseURL }) => {
     .getByRole('button', { name: /Mark issue #\d+ as resolved/ })
     .first()
     .click()
-  await expect(phone.getByRole('status').filter({ hasText: 'marked as resolved' })).toBeVisible()
-  await phone.waitForTimeout(400)
+  await expect(toast(phone, 'marked as resolved')).toBeVisible()
+  await settled(phone)
   await shot(phone, 'mobile-resolved-toast-light')
   await phone.close()
 })

@@ -22,6 +22,8 @@ function niceTicks(max: number): number[] {
 export function VolumeTrendChart({ days, dimmed, className }: { days: Day[]; dimmed?: boolean; className?: string }) {
   const [ref, width] = useElementWidth<HTMLDivElement>()
   const [active, setActive] = useState<number | null>(null)
+  // Read out to screen readers on keyboard moves only; pointer moves would announce every pixel.
+  const [announcement, setAnnouncement] = useState('')
 
   const totals = days.reduce(
     (t, d) => ({
@@ -53,11 +55,24 @@ export function VolumeTrendChart({ days, dimmed, className }: { days: Day[]; dim
     setActive(Math.min(days.length - 1, Math.max(0, Math.round(ratio * (days.length - 1)))))
   }
 
+  const readDay = (index: number) => {
+    setActive(index)
+    const day = days[index]
+    if (day) setAnnouncement(`${formatDay(day.date, true)}: ${day.created} created, ${day.resolved} resolved`)
+  }
+
+  const last = days.length - 1
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'ArrowRight') setActive((a) => Math.min(days.length - 1, (a ?? -1) + 1))
-    else if (event.key === 'ArrowLeft') setActive((a) => Math.max(0, (a ?? days.length) - 1))
-    else return
+    const keys: Record<string, number> = {
+      ArrowRight: Math.min(last, (active ?? -1) + 1),
+      ArrowLeft: Math.max(0, (active ?? days.length) - 1),
+      Home: 0,
+      End: last,
+    }
+    const next = keys[event.key]
+    if (next === undefined) return
     event.preventDefault()
+    readDay(next)
   }
 
   const current = active !== null ? days[active] : null
@@ -159,19 +174,25 @@ export function VolumeTrendChart({ days, dimmed, className }: { days: Day[]; dim
             fill="transparent"
             tabIndex={0}
             role="img"
-            aria-label={`Ticket volume chart: ${totals.created} created and ${totals.resolved} resolved. Use the arrow keys to read each day.`}
+            aria-label={`Ticket volume chart: ${totals.created} created and ${totals.resolved} resolved. Use the arrow keys to read each day, or View as table below.`}
             onPointerMove={onPointerMove}
             onPointerLeave={() => setActive(null)}
-            onFocus={() => setActive((a) => a ?? days.length - 1)}
-            onBlur={() => setActive(null)}
+            onFocus={() => readDay(active ?? last)}
+            onBlur={() => {
+              setActive(null)
+              setAnnouncement('')
+            }}
             onKeyDown={onKeyDown}
             className="cursor-crosshair outline-none focus-visible:stroke-primary"
           />
         </svg>
 
+        <output className="sr-only">{announcement}</output>
+
+        {/* Visual tooltip only: the output above speaks for keyboard users. */}
         {current && (
           <div
-            role="status"
+            aria-hidden
             className="pointer-events-none absolute top-0 w-40 rounded-lg border border-border bg-surface px-3 py-2 text-xs shadow-lg"
             style={{ left: tipLeft }}
           >

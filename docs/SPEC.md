@@ -292,8 +292,8 @@ One set of components with a breakpoint at about 768px:
 
 - Drawn as plain SVG and HTML in React components, with no charting library: there are four simple charts (one line chart, three kinds of horizontal bars).
 - Colours come from the design tokens and work in both themes. Resolved is green and open is blue, as in the list badges.
-- The trend chart uses straight lines between days, not smoothed curves, which would suggest values that are not in the data. Hovering or tapping a day shows its date and both counts; with keyboard focus on the chart, the arrow keys move between days.
-- On the bar charts each bar is its own hover and focus target, and every bar shows its value at the end, so the tooltip is never the only way to read it.
+- The trend chart uses straight lines between days, not smoothed curves, which would suggest values that are not in the data. Hovering or tapping a day shows its date and both counts. The chart is one tab stop: with focus on it, the arrow keys (and Home, End) move between days, and a screen reader hears each day's counts. Pointer moves are not announced.
+- Every bar shows its value at the end. Hovering a bar adds detail (for example "14 of 17 resolved"); the bars are not tab stops, since the table view has the same numbers for keyboard and screen reader users.
 - Every chart has a "View as table" disclosure under it with the same numbers, for anyone who prefers figures, and for screen readers.
 - On first load each card shows a placeholder of the same size, so the page does not jump. When a filter changes, the charts keep their previous render, slightly faded, until the new numbers arrive.
 - The series colours (blue `#3B75B8`, green `#1FAF6B`) pass a colour-blindness separation check in both themes. The green is under 3:1 against white, which is why values are always printed beside the marks.

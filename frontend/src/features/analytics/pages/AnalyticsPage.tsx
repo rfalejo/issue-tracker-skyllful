@@ -1,5 +1,4 @@
-import { Logo } from '../../../components/Logo'
-import { ThemeToggle } from '../../../components/ThemeToggle'
+import { MobileHeader } from '../../../components/MobileHeader'
 import { Button } from '../../../components/ui/Button'
 import { LabeledSelect } from '../../../components/ui/LabeledSelect'
 import { useCategories } from '../../issues/hooks/queries'
@@ -21,11 +20,9 @@ export function AnalyticsPage() {
 
   return (
     <div className="mx-auto max-w-[1400px] md:p-6 lg:p-8">
-      <header className="flex items-center gap-3 border-b border-border bg-surface px-4 py-3 md:hidden">
-        <Logo className="shrink-0 text-fg" />
+      <MobileHeader>
         <span className="flex-1 truncate text-base font-semibold">Analytics</span>
-        <ThemeToggle className="grid size-10 shrink-0 place-items-center rounded-md text-muted hover:bg-surface-muted" />
-      </header>
+      </MobileHeader>
 
       <div className="space-y-4 px-4 pt-4 md:space-y-6 md:px-0 md:pt-0">
         <header className="hidden md:block">

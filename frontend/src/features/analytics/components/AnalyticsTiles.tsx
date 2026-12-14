@@ -1,15 +1,10 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
 import type { components } from '../../../api/schema'
 import { cn } from '../../../lib/cn'
+import { countDelta, durationDelta, rateDelta, type Delta } from '../deltas'
 import { formatDuration, formatPercent } from '../format'
 
 type Summary = components['schemas']['AnalyticsSummary']
-
-type Delta = {
-  text: string
-  direction: 'up' | 'down' | 'flat'
-  good?: boolean
-}
 
 function Ring({ value }: { value: number }) {
   const r = 22
@@ -31,21 +26,14 @@ function Ring({ value }: { value: number }) {
   )
 }
 
+const toneClass = { good: 'text-success-text', bad: 'text-danger', neutral: 'text-muted' } as const
+
 function DeltaLine({ delta, period }: { delta: Delta | null; period: string }) {
   if (!delta) return <p className="mt-2 text-xs text-muted">No data for the previous {period}</p>
   const Icon = delta.direction === 'up' ? ArrowUpRight : delta.direction === 'down' ? ArrowDownRight : Minus
   return (
     <p className="mt-2 flex flex-wrap items-center gap-x-1 text-xs">
-      <span
-        className={cn(
-          'flex items-center gap-1 font-medium whitespace-nowrap',
-          delta.good === undefined || delta.direction === 'flat'
-            ? 'text-muted'
-            : delta.good
-              ? 'text-success-text'
-              : 'text-danger',
-        )}
-      >
+      <span className={cn('flex items-center gap-1 font-medium whitespace-nowrap', toneClass[delta.tone])}>
         <Icon className="size-3.5" aria-hidden />
         {delta.text}
       </span>
@@ -54,73 +42,33 @@ function DeltaLine({ delta, period }: { delta: Delta | null; period: string }) {
   )
 }
 
-function direction(change: number): Delta['direction'] {
-  return Math.abs(change) < 1e-9 ? 'flat' : change > 0 ? 'up' : 'down'
-}
-
-function percentChange(current: number, previous: number, upIsGood?: boolean): Delta | null {
-  if (previous === 0) return null
-  const change = (current - previous) / previous
-  const d = direction(change)
-  return {
-    text: `${change > 0 ? '+' : ''}${Math.round(change * 100)}%`,
-    direction: d,
-    good: upIsGood === undefined ? undefined : (d === 'up') === upIsGood,
-  }
-}
-
 export function AnalyticsTiles({ current, previous, days }: { current: Summary; previous: Summary; days: number }) {
   const period = `${days} days`
-  const rateDelta: Delta | null =
-    current.resolutionRate == null || previous.resolutionRate == null
-      ? null
-      : (() => {
-          const points = Math.round((current.resolutionRate - previous.resolutionRate) * 100)
-          const d = direction(points)
-          return {
-            text: `${points > 0 ? '+' : ''}${points} pts`,
-            direction: d,
-            good: d === 'up',
-          }
-        })()
-  const timeDelta: Delta | null =
-    current.medianHoursToResolve == null || previous.medianHoursToResolve == null
-      ? null
-      : (() => {
-          const change = current.medianHoursToResolve - previous.medianHoursToResolve
-          const d = direction(Math.round(change * 10))
-          return {
-            text: `${change > 0 ? '+' : '−'}${formatDuration(Math.abs(change))}`,
-            direction: d,
-            good: d === 'down',
-          }
-        })()
-
   const tiles = [
     {
       label: 'Issues logged',
       value: String(current.created),
       note: `${current.createdResolved} resolved, ${current.createdOpen} open`,
-      delta: percentChange(current.created, previous.created),
+      delta: countDelta(current.created, previous.created),
     },
     {
       label: 'Resolved',
       value: String(current.resolved),
       note: 'Resolved in the period, whenever reported',
-      delta: percentChange(current.resolved, previous.resolved, true),
+      delta: countDelta(current.resolved, previous.resolved, true),
     },
     {
       label: 'Resolution rate',
       value: formatPercent(current.resolutionRate),
       note: `${current.createdResolved} of ${current.created} resolved`,
-      delta: rateDelta,
+      delta: rateDelta(current.resolutionRate, previous.resolutionRate),
       ring: current.resolutionRate ?? 0,
     },
     {
       label: 'Median time to resolve',
       value: formatDuration(current.medianHoursToResolve),
       note: 'Typical time from report to resolution',
-      delta: timeDelta,
+      delta: durationDelta(current.medianHoursToResolve, previous.medianHoursToResolve),
     },
   ]
 
@@ -140,7 +88,10 @@ export function AnalyticsTiles({ current, previous, days }: { current: Summary; 
             )}
           </div>
           <DeltaLine delta={t.delta} period={period} />
-          <p className="[margin-top:0.75rem] mt-auto border-t border-border pt-2 text-xs text-muted">{t.note}</p>
+          {/* Pinned to the bottom so the notes line up across tiles of different heights. */}
+          <p className="mt-auto pt-3">
+            <span className="block border-t border-border pt-2 text-xs text-muted">{t.note}</span>
+          </p>
         </div>
       ))}
     </section>

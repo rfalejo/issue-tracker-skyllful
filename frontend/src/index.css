@@ -15,6 +15,7 @@
   --color-sidebar: var(--sidebar);
   --color-sidebar-fg: var(--sidebar-text);
   --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-accent: var(--sidebar-accent);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);

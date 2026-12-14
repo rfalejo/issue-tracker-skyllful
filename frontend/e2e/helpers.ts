@@ -17,6 +17,19 @@ export async function createIssue(
   return response.json()
 }
 
+/** A toast in the notifications region (not Radix's temporary screen reader announcement). */
 export function toast(page: Page, text: string) {
-  return page.getByRole('status').filter({ hasText: text })
+  return page
+    .getByRole('region', { name: /^Notifications/ })
+    .getByRole('listitem')
+    .filter({ hasText: text })
+}
+
+/** Waits for finite CSS animations to end and for two frames, so resize-driven renders have painted. */
+export async function settled(page: Page) {
+  await page.evaluate(async () => {
+    const finite = document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+    await Promise.all(finite.map((a) => a.finished.catch(() => undefined)))
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  })
 }

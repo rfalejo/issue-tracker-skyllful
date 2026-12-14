@@ -14,6 +14,7 @@
   --sidebar: #1e252d;
   --sidebar-text: #c3ccd7;
   --sidebar-active: #2c3542;
+  --sidebar-accent: #5fd49a; /* active item text on the dark sidebar and bottom bar */
 
   --primary: #3b75b8;
   --primary-hover: #2f5f96;
@@ -62,6 +63,7 @@
   --sidebar: #121821;
   --sidebar-text: #aab4c3;
   --sidebar-active: #1f2937;
+  --sidebar-accent: #5fd49a;
 
   --primary: #3b75b8;
   --primary-hover: #4a86cb;

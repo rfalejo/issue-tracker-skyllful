@@ -40,13 +40,13 @@ test('reads the trend chart day by day with the keyboard', async ({ page }) => {
   const volume = page.getByRole('region', { name: 'Ticket volume' })
 
   await volume.getByRole('img', { name: /Ticket volume chart/ }).focus()
-  const tooltip = volume.getByRole('status')
-  await expect(tooltip).toContainText('created')
-  const lastDay = await tooltip.innerText()
+  const readout = volume.getByRole('status') // the screen reader readout (an <output>)
+  await expect(readout).toContainText('created')
+  const lastDay = (await readout.textContent()) ?? ''
 
   await page.keyboard.press('ArrowLeft')
-  await expect(tooltip).not.toHaveText(lastDay)
-  await expect(tooltip).toContainText('resolved')
+  await expect(readout).not.toHaveText(lastDay)
+  await expect(readout).toContainText('resolved')
 
   // The table view lists the same seven days.
   await volume.getByText('View as table').click()

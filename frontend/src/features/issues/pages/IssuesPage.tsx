@@ -1,8 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useCallback } from 'react'
 import { useParams } from 'react-router'
-import { ThemeToggle } from '../../../components/ThemeToggle'
-import { Logo } from '../../../components/Logo'
+import { MobileHeader } from '../../../components/MobileHeader'
 import { Button } from '../../../components/ui/Button'
 import { cn } from '../../../lib/cn'
 import { useAddIssue } from '../hooks/useAddIssue'
@@ -32,17 +31,9 @@ export function IssuesPage() {
 
   return (
     <div className="mx-auto max-w-[1400px] md:p-6 lg:p-8">
-      {/* Mobile header */}
-      <header
-        className={cn(
-          'flex items-center gap-3 border-b border-border bg-surface px-4 py-3 md:hidden',
-          hasDetail && 'hidden',
-        )}
-      >
-        <Logo className="shrink-0 text-fg" />
+      <MobileHeader className={cn(hasDetail && 'hidden')}>
         <SearchInput value={filters.search} onChange={onSearch} className="min-w-0 flex-1" />
-        <ThemeToggle className="grid size-10 shrink-0 place-items-center rounded-md text-muted hover:bg-surface-muted" />
-      </header>
+      </MobileHeader>
 
       {/* Desktop header */}
       <header className="mb-6 hidden items-center justify-between md:flex">

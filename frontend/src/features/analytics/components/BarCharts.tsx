@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import type { components } from '../../../api/schema'
 import { PriorityDot } from '../../../components/ui/Badge'
+import { cn } from '../../../lib/cn'
 import { formatDuration, formatPercent } from '../format'
 import { SERIES } from '../series'
 import { ChartCard, DataTable, LegendItem } from './ChartCard'
@@ -8,23 +9,25 @@ import { ChartCard, DataTable, LegendItem } from './ChartCard'
 type CategoryBreakdown = components['schemas']['CategoryBreakdown']
 type PriorityBreakdown = components['schemas']['PriorityBreakdown']
 
-/** Hover/focus readout for bar marks: the mark is the hit target. */
-function useTip() {
-  const [tip, setTip] = useState<{ row: number; text: string } | null>(null)
-  const bind = (row: number, text: string) => ({
-    tabIndex: 0,
-    'aria-label': text,
-    onPointerEnter: () => setTip({ row, text }),
-    onPointerLeave: () => setTip(null),
-    onFocus: () => setTip({ row, text }),
-    onBlur: () => setTip(null),
+/**
+ * Pointer-only hover detail for bar marks. Bars are not focusable: every bar prints its value,
+ * and the table view carries the same details for keyboard and screen reader users.
+ */
+function useHover() {
+  const [hovered, setHovered] = useState<string | null>(null)
+  const hoverProps = (id: string) => ({
+    onPointerEnter: () => setHovered(id),
+    onPointerLeave: () => setHovered(null),
   })
-  return { tip, bind }
+  return { hovered, hoverProps }
 }
 
 function Tip({ text }: { text: string }) {
   return (
-    <span className="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 rounded-md border border-border bg-surface px-2 py-1 text-xs font-medium whitespace-nowrap text-fg shadow-lg">
+    <span
+      aria-hidden
+      className="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 rounded-md border border-border bg-surface px-2 py-1 text-xs font-medium whitespace-nowrap text-fg shadow-lg"
+    >
       {text}
     </span>
   )
@@ -46,6 +49,15 @@ function Row({ label, value, children }: { label: ReactNode; value: string; chil
   )
 }
 
+function PriorityLabel({ priority }: { priority: PriorityBreakdown['priority'] }) {
+  return (
+    <span className="flex items-center gap-2">
+      <PriorityDot priority={priority} />
+      {priority}
+    </span>
+  )
+}
+
 /** Bar mark: square at the baseline, 4px rounded data end, capped at 20px thick. */
 const barEnd = 'rounded-r-[4px]'
 
@@ -58,7 +70,7 @@ export function CategoryRates({
   dimmed?: boolean
   className?: string
 }) {
-  const { tip, bind } = useTip()
+  const { hovered, hoverProps } = useHover()
   return (
     <ChartCard
       title="Resolution rate by category"
@@ -73,16 +85,12 @@ export function CategoryRates({
       }
     >
       <Rows>
-        {categories.map((c, i) => {
-          const text = `${c.categoryName}: ${c.resolved} of ${c.created} resolved (${formatPercent(c.resolutionRate)})`
+        {categories.map((c) => {
+          const id = String(c.categoryId)
           return (
-            <Row key={c.categoryId} label={c.categoryName} value={formatPercent(c.resolutionRate)}>
+            <Row key={id} label={c.categoryName} value={formatPercent(c.resolutionRate)}>
               {/* Meter: thin track with the share filled. */}
-              <div
-                {...bind(i, text)}
-                className="relative h-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                style={{ background: SERIES.track }}
-              >
+              <div {...hoverProps(id)} className="relative h-2 rounded-full" style={{ background: SERIES.track }}>
                 <div
                   className="h-full rounded-full"
                   style={{
@@ -90,7 +98,7 @@ export function CategoryRates({
                     background: SERIES.resolved,
                   }}
                 />
-                {tip?.row === i && <Tip text={`${c.resolved}/${c.created} resolved`} />}
+                {hovered === id && <Tip text={`${c.resolved} of ${c.created} resolved`} />}
               </div>
             </Row>
           )
@@ -109,7 +117,7 @@ export function PriorityBreakdownChart({
   dimmed?: boolean
   className?: string
 }) {
-  const { tip, bind } = useTip()
+  const { hovered, hoverProps } = useHover()
   const max = Math.max(1, ...priorities.map((p) => p.created))
   return (
     <ChartCard
@@ -131,30 +139,22 @@ export function PriorityBreakdownChart({
       }
     >
       <Rows>
-        {priorities.map((p, i) => (
-          <Row
-            key={p.priority}
-            label={
-              <span className="flex items-center gap-2">
-                <PriorityDot priority={p.priority} />
-                {p.priority}
-              </span>
-            }
-            value={String(p.created)}
-          >
+        {priorities.map((p) => (
+          <Row key={p.priority} label={<PriorityLabel priority={p.priority} />} value={String(p.created)}>
             <div className="flex h-5 gap-0.5" style={{ width: `${(p.created / max) * 100}%` }}>
-              {(['resolved', 'open'] as const).map((key, k) => {
-                const count = p[key]
+              {(['resolved', 'open'] as const).map((status) => {
+                const count = p[status]
                 if (count === 0) return null
-                const last = key === 'open' || p.open === 0
+                const id = `${p.priority}-${status}`
+                const isDataEnd = status === 'open' || p.open === 0
                 return (
                   <div
-                    key={key}
-                    {...bind(i * 2 + k, `${p.priority}: ${count} ${key}`)}
-                    className={`relative h-full outline-none focus-visible:ring-2 focus-visible:ring-primary ${last ? barEnd : ''}`}
-                    style={{ flexGrow: count, background: SERIES[key] }}
+                    key={status}
+                    {...hoverProps(id)}
+                    className={cn('relative h-full', isDataEnd && barEnd)}
+                    style={{ flexGrow: count, background: SERIES[status] }}
                   >
-                    {tip?.row === i * 2 + k && <Tip text={`${count} ${key}`} />}
+                    {hovered === id && <Tip text={`${count} ${status}`} />}
                   </div>
                 )
               })}
@@ -175,7 +175,6 @@ export function ResolveTimeByPriority({
   dimmed?: boolean
   className?: string
 }) {
-  const { tip, bind } = useTip()
   const max = Math.max(1, ...priorities.map((p) => p.medianHoursToResolve ?? 0))
   return (
     <ChartCard
@@ -191,28 +190,20 @@ export function ResolveTimeByPriority({
       }
     >
       <Rows>
-        {priorities.map((p, i) => (
+        {priorities.map((p) => (
           <Row
             key={p.priority}
-            label={
-              <span className="flex items-center gap-2">
-                <PriorityDot priority={p.priority} />
-                {p.priority}
-              </span>
-            }
+            label={<PriorityLabel priority={p.priority} />}
             value={formatDuration(p.medianHoursToResolve)}
           >
             {p.medianHoursToResolve !== null && (
               <div
-                {...bind(i, `${p.priority}: median ${formatDuration(p.medianHoursToResolve)}`)}
-                className={`relative h-5 outline-none focus-visible:ring-2 focus-visible:ring-primary ${barEnd}`}
+                className={cn('h-5', barEnd)}
                 style={{
                   width: `${Math.max(1, (p.medianHoursToResolve / max) * 100)}%`,
                   background: SERIES.resolved,
                 }}
-              >
-                {tip?.row === i && <Tip text={formatDuration(p.medianHoursToResolve)} />}
-              </div>
+              />
             )}
           </Row>
         ))}
