@@ -4,8 +4,8 @@ This project was built in one long Claude Code session (desktop app, Code tab) o
 
 | File | What it is |
 | --- | --- |
-| [transcript.md](transcript.md) | The conversation, easy to read: your messages, Claude's replies, and each tool call with its result inside a collapsed block. Long inputs and outputs are cut at 2,500 characters. |
-| [conversation.jsonl](conversation.jsonl) | The raw conversation records from Claude Code's session files, one JSON object per line, in order: every user, assistant, system and attachment record, with full tool inputs and outputs. |
+| [transcript.md](transcript.md) | The conversation as it reads in the Claude Code chat: the user's messages, Claude's replies, the questions Claude asked with the answers, and where the context was compacted. It has no tool calls. |
+| [conversation.jsonl](conversation.jsonl) | The detailed trace: the raw records from Claude Code's session files, one JSON object per line, in order. It has every user, assistant, system and attachment record, with Claude's reasoning and every tool call with its full input and output. |
 
 ## How it was exported
 
@@ -15,7 +15,6 @@ Left out of the raw file:
 
 - **Bookkeeping records** that aren't part of the conversation: API request copies, telemetry, file-history backups, and title and mode markers.
 - **Base64 image data** (screenshots that Claude took and read), about 40 MB. Each image becomes `[image omitted, N KB]`. The app screenshots are in [docs/screenshots](../docs/screenshots).
-- **Claude's reasoning** is in the raw file as `thinking` blocks, but not in the Markdown transcript.
 
 ## Redactions
 
