@@ -2,7 +2,7 @@
 
 A small issue tracker: view a list of issues, add an issue and mark an issue as resolved, with an analytics page on resolution performance. Built with React, a .NET 10 API and SQL Server.
 
-The full feature list and architecture are in [docs/SPEC.md](docs/SPEC.md). The original designs are in [docs/mockups](docs/mockups). Testing rules and conventions for contributors (people and coding agents) are in [AGENTS.md](AGENTS.md).
+The full feature list and architecture are in [docs/SPEC.md](docs/SPEC.md). The original designs are in [docs/mockups](docs/mockups). Testing rules, code rules and conventions for contributors (people and coding agents) are in [AGENTS.md](AGENTS.md).
 
 | Desktop | Mobile |
 | --- | --- |
@@ -81,6 +81,27 @@ dotnet tool restore
 dotnet ef migrations add <Name> --project src/IssueTracker.Api --output-dir Data/Migrations
 ```
 
+## Code quality
+
+The coding rules are in [AGENTS.md](AGENTS.md). Run `npm install` once at the repository root to install the pre-commit hooks ([lefthook](https://lefthook.dev/)): they format and lint the staged files.
+
+```bash
+npm install
+```
+
+The same checks by hand:
+
+```bash
+npm --prefix frontend run check
+dotnet format backend/IssueTracker.slnx --verify-no-changes
+```
+
+- `check` runs Prettier, oxlint, the TypeScript compiler and the production build. `npm --prefix frontend run format` fixes formatting.
+- The backend builds with the recommended .NET analyzers and treats warnings as errors. Style rules live in [.editorconfig](.editorconfig) and [backend/.editorconfig](backend/.editorconfig); `dotnet format backend/IssueTracker.slnx` fixes most of them.
+- To make `git blame` skip formatting-only commits: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+
+[GitHub Actions](.github/workflows/ci.yml) runs all checks and tests on pushes to `main` and on pull requests, and Dependabot proposes weekly dependency updates.
+
 ## Tests
 
 ### API tests
@@ -125,7 +146,9 @@ frontend/
   src/                           React app (Vite, TypeScript, Tailwind, TanStack Query)
   e2e/                           Playwright tests and screenshot capture
 docs/                            spec, mockups, screenshots
-AGENTS.md                        testing rules and conventions
+.github/                         CI workflow and Dependabot
+AGENTS.md                        testing rules, code rules and conventions
+lefthook.yml                     pre-commit hooks (installed by npm install at the root)
 docker-compose.yml               SQL Server, API and web
 global.json                      .NET SDK version and test runner
 ```
