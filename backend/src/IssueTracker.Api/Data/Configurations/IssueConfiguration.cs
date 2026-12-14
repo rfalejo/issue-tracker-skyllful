@@ -21,5 +21,9 @@ public class IssueConfiguration : IEntityTypeConfiguration<Issue>
         // Matches the default list order: open first, then priority, then newest.
         builder.HasIndex(i => new { i.Status, i.Priority, i.CreatedAt })
             .IsDescending(false, true, true);
+
+        // Analytics period queries filter on these.
+        builder.HasIndex(i => i.CreatedAt);
+        builder.HasIndex(i => i.ResolvedAt);
     }
 }

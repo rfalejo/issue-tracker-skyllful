@@ -64,12 +64,19 @@ public static class SampleData
             Priority.High, 5, TimeSpan.FromDays(10), TimeSpan.FromDays(9)),
     ];
 
-    public static async Task SeedAsync(AppDbContext db, TimeProvider time, CancellationToken ct = default)
+    public static async Task SeedAsync(AppDbContext db, TimeProvider time, bool includeHistory, CancellationToken ct = default)
     {
         if (await db.Issues.AnyAsync(ct))
             return;
 
         var now = time.GetUtcNow();
+
+        // History first, so the hand-written issues get the highest numbers.
+        if (includeHistory)
+        {
+            db.Issues.AddRange(SampleHistory.Generate(now).OrderBy(i => i.CreatedAt));
+            await db.SaveChangesAsync(ct);
+        }
 
         // Oldest first, so newer issues get higher numbers.
         foreach (var s in Samples.OrderByDescending(s => s.CreatedAgo))

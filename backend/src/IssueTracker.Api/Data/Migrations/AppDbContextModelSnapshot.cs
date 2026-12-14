@@ -106,6 +106,10 @@ namespace IssueTracker.Api.Data.Migrations
 
                     b.HasIndex("CategoryId");
 
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("ResolvedAt");
+
                     b.HasIndex("Status", "Priority", "CreatedAt")
                         .IsDescending(false, true, true);
 

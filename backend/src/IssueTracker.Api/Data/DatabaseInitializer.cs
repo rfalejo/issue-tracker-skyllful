@@ -6,6 +6,9 @@ public class DatabaseOptions
 {
     public bool ApplyMigrations { get; set; }
     public bool SeedSampleData { get; set; }
+
+    /// <summary>Adds ~150 generated issues over 90 days for the analytics page. Only with SeedSampleData.</summary>
+    public bool SeedSampleHistory { get; set; } = true;
 }
 
 public static class DatabaseInitializer
@@ -29,7 +32,7 @@ public static class DatabaseInitializer
         if (options.SeedSampleData)
         {
             var time = scope.ServiceProvider.GetRequiredService<TimeProvider>();
-            await SampleData.SeedAsync(db, time);
+            await SampleData.SeedAsync(db, time, options.SeedSampleHistory);
         }
     }
 }
