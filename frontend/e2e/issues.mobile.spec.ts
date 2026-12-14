@@ -15,6 +15,8 @@ test('adds an issue from the bottom sheet', async ({ page }) => {
   await expect(toast(page, /Issue #\d+ created/)).toBeVisible()
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
   await page.getByRole('link', { name: 'Back to Issues' }).click()
+  // Search for it: with more sample data a new Low issue may not be on the first page.
+  await page.getByRole('searchbox', { name: 'Search issues' }).fill(title)
   await expect(page.getByRole('link', { name: title })).toBeVisible()
 })
 
