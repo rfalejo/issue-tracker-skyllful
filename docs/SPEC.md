@@ -63,8 +63,8 @@ Restyles the existing screens following the [v2 desktop mockup](mockups/v2/deskt
 | **Resolution rate donut** | The Resolution Rate tile shows a ring instead of a bar | The summary card keeps its progress bar |
 | **New logo mark** | The v2 icon next to the wordmark in the sidebar | Same mark in the page header |
 
-- **Filled buttons** use the darker green already used by "Mark as Resolved" (`--success-strong`), since white text on the lighter brand green is hard to read.
-- **Logo:** the SVG of the new mark has to come from Skyllful. It is not redrawn from the mockup.
+- **Filled buttons** use the darker green already used by "Mark as Resolved" (`--success-strong`, `#147F4D`), since white text on the lighter brand green is hard to read. White on `#147F4D` is 5.0:1, and the same green as text on the light background is 4.6:1.
+- **Logo:** the SVG of the new mark has to come from Skyllful. It is not redrawn from the mockup, and is still pending: the app keeps the wordmark until the SVG arrives.
 - Both themes get the new styles: the dark theme already uses tinted badges, so the change there is mostly the green accents.
 
 ## 3. Out of scope

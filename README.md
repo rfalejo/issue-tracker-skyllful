@@ -1,13 +1,14 @@
 # Skyllful Issue Tracker
 
-A small issue tracker: view a list of issues, add an issue and mark an issue as resolved. Built with React, a .NET 10 API and SQL Server.
+A small issue tracker: view a list of issues, add an issue and mark an issue as resolved, with an analytics page on resolution performance. Built with React, a .NET 10 API and SQL Server.
 
-The full feature list and architecture are in [docs/SPEC.md](docs/SPEC.md). The original designs are in [docs/mockups](docs/mockups).
+The full feature list and architecture are in [docs/SPEC.md](docs/SPEC.md). The original designs are in [docs/mockups](docs/mockups). Testing rules and conventions for contributors (people and coding agents) are in [AGENTS.md](AGENTS.md).
 
 | Desktop | Mobile |
 | --- | --- |
 | ![Issues list on desktop](docs/screenshots/desktop-issues-light.png) | ![Issues list on mobile](docs/screenshots/mobile-issues-light.png) |
 | ![Issue detail on desktop, dark theme](docs/screenshots/desktop-issue-detail-dark.png) | ![Add issue bottom sheet on mobile](docs/screenshots/mobile-add-issue-light.png) |
+| ![Analytics on desktop](docs/screenshots/desktop-analytics-light.png) | ![Analytics on mobile, dark theme](docs/screenshots/mobile-analytics-dark.png) |
 
 More screenshots, in light and dark themes, are in [docs/screenshots](docs/screenshots).
 
@@ -19,6 +20,7 @@ More screenshots, in light and dark themes, are in [docs/screenshots](docs/scree
 - Status tabs with counts, priority and category filters, and text search. Filters are kept in the URL.
 - Summary numbers: open, resolved and resolution rate.
 - Issue detail in a split pane (desktop) or full screen (mobile).
+- Analytics for the last 7, 30 or 90 days, for all categories or one: issues logged, resolved, resolution rate and median time to resolve (each against the previous period), a daily trend, and breakdowns by category and priority. Every chart can also be read as a table.
 - Light and dark theme, following the OS setting, with a toggle.
 
 ## Run it with Docker
@@ -41,7 +43,7 @@ On Windows PowerShell, use `Copy-Item .env.example .env` for the first step.
 
 The SQL Server container runs the **Developer edition** and accepts its EULA through `ACCEPT_EULA=Y` in [docker-compose.yml](docker-compose.yml). Developer edition is licensed for development and testing only.
 
-On first start the API applies the database migrations and adds 16 sample issues. To start again from a fresh database:
+On first start the API applies the database migrations and adds sample data: 16 hand-written issues plus 150 generated ones spread over the last 90 days, so the analytics have a history to show. The generated history is fixed (seeded random numbers) and can be turned off with `Database__SeedSampleHistory=false`. To start again from a fresh database:
 
 ```bash
 docker compose down -v
@@ -81,9 +83,9 @@ dotnet ef migrations add <Name> --project src/IssueTracker.Api --output-dir Data
 
 ## Tests
 
-### API integration tests
+### API tests
 
-xUnit tests that call the real API, backed by SQL Server in a throwaway container ([Testcontainers](https://dotnet.testcontainers.org/)). Docker must be running.
+xUnit integration tests that call the real API, backed by SQL Server in a throwaway container ([Testcontainers](https://dotnet.testcontainers.org/)), plus unit tests for the analytics calculations. Docker must be running.
 
 ```bash
 dotnet test --solution backend/IssueTracker.slnx
@@ -118,11 +120,12 @@ npm --prefix frontend run screenshots
 ```
 backend/
   src/IssueTracker.Api/          ASP.NET Core minimal API, EF Core, migrations
-  tests/IssueTracker.Api.Tests/  integration tests
+  tests/IssueTracker.Api.Tests/  integration tests and analytics unit tests
 frontend/
   src/                           React app (Vite, TypeScript, Tailwind, TanStack Query)
   e2e/                           Playwright tests and screenshot capture
 docs/                            spec, mockups, screenshots
+AGENTS.md                        testing rules and conventions
 docker-compose.yml               SQL Server, API and web
 global.json                      .NET SDK version and test runner
 ```
