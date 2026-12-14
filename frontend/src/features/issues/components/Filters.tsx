@@ -1,3 +1,5 @@
+import { ChevronDown } from 'lucide-react'
+import type { SelectHTMLAttributes } from 'react'
 import { PRIORITIES, type IssueStats } from '../../../api/client'
 import { cn } from '../../../lib/cn'
 import { PriorityDot } from '../../../components/ui/Badge'
@@ -9,18 +11,45 @@ type FilterProps = {
   setFilters: (patch: Partial<IssueFilters>) => void
 }
 
-const selectClass =
-  'h-10 rounded-md border border-border bg-surface px-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none'
-
 export function hasActiveFilters(filters: IssueFilters) {
   return filters.priority !== null || filters.categoryId !== null || filters.search !== ''
 }
 
+/** A native select with a visible prefix, e.g. "Priority: All priorities" (v2). */
+export function LabeledSelect({
+  prefix,
+  className,
+  children,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement> & { prefix: string }) {
+  return (
+    <div
+      className={cn(
+        'relative flex h-10 items-center rounded-md border border-border bg-surface text-sm',
+        'focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25',
+        className,
+      )}
+    >
+      <span className="pointer-events-none pl-3 text-muted" aria-hidden>
+        {prefix}:
+      </span>
+      <select
+        className="h-full min-w-0 flex-1 cursor-pointer appearance-none bg-transparent pr-9 pl-1.5 font-medium focus:outline-none"
+        {...props}
+      >
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3 size-4 text-muted" aria-hidden />
+    </div>
+  )
+}
+
 export function PrioritySelect({ filters, setFilters, className }: FilterProps & { className?: string }) {
   return (
-    <select
+    <LabeledSelect
+      prefix="Priority"
       aria-label="Filter by priority"
-      className={cn(selectClass, className)}
+      className={className}
       value={filters.priority ?? ''}
       onChange={(e) => setFilters({ priority: (e.target.value || null) as IssueFilters['priority'] })}
     >
@@ -30,16 +59,17 @@ export function PrioritySelect({ filters, setFilters, className }: FilterProps &
           {p}
         </option>
       ))}
-    </select>
+    </LabeledSelect>
   )
 }
 
 export function CategorySelect({ filters, setFilters, className }: FilterProps & { className?: string }) {
   const categories = useCategories()
   return (
-    <select
+    <LabeledSelect
+      prefix="Category"
       aria-label="Filter by category"
-      className={cn(selectClass, className)}
+      className={className}
       value={filters.categoryId ?? ''}
       onChange={(e) => setFilters({ categoryId: e.target.value ? Number(e.target.value) : null })}
     >
@@ -49,7 +79,7 @@ export function CategorySelect({ filters, setFilters, className }: FilterProps &
           {c.name}
         </option>
       ))}
-    </select>
+    </LabeledSelect>
   )
 }
 
@@ -73,7 +103,7 @@ export function StatusTabs({ filters, setFilters, stats }: FilterProps & { stats
             onClick={() => setFilters({ status: key })}
             className={cn(
               '-mb-px border-b-2 px-3 pt-1 pb-2.5 text-sm font-medium transition-colors',
-              active ? 'border-success text-fg' : 'border-transparent text-muted hover:text-fg',
+              active ? 'border-success text-success-text' : 'border-transparent text-muted hover:text-fg',
             )}
           >
             {label}
@@ -90,7 +120,7 @@ export function FilterChips({ filters, setFilters, stats }: FilterProps & { stat
   const chip = (active: boolean) =>
     cn(
       'flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium',
-      active ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-fg',
+      active ? 'border-success-strong bg-success-strong text-white' : 'border-border bg-surface text-fg',
     )
 
   return (

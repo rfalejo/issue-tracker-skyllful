@@ -41,7 +41,10 @@ export function IssuesPage() {
 
       {/* Desktop header */}
       <header className="mb-6 hidden items-center justify-between md:flex">
-        <h1 className="text-2xl font-bold">Issues Dashboard</h1>
+        <div>
+          <h1 className="text-2xl font-bold">Issues Dashboard</h1>
+          <p className="mt-1 text-muted">Track, prioritize, and resolve team tickets</p>
+        </div>
         <Button onClick={openAddIssue} className="uppercase">
           <Plus className="size-4" strokeWidth={3} aria-hidden />
           Add New Issue

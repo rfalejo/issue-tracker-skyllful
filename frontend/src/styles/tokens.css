@@ -19,24 +19,27 @@
   --primary-hover: #2f5f96;
   --primary-soft: #e6eef8;
   --success: #1faf6b;
-  --success-strong: #168a54;
-  --success-strong-hover: #127346;
+  /* Filled green and green text: darker than the brand green so white text
+     and green labels keep at least 4.5:1 contrast. */
+  --success-strong: #147f4d;
+  --success-strong-hover: #106a40;
   --success-soft: #e3f6ec;
+  --success-text: #147f4d;
   --danger: #c53030;
 
-  /* Badges: filled in light theme, tinted in dark (as in the mockups). */
-  --badge-open-bg: #3b75b8;
-  --badge-open-fg: #ffffff;
-  --badge-resolved-bg: #168a54;
+  /* Badges (v2): tinted, with Resolved solid green. All pairs are >= 4.5:1. */
+  --badge-open-bg: #e3ecfa;
+  --badge-open-fg: #1f5394;
+  --badge-resolved-bg: #147f4d;
   --badge-resolved-fg: #ffffff;
-  --badge-critical-bg: #c53030;
-  --badge-critical-fg: #ffffff;
-  --badge-high-bg: #b45309;
-  --badge-high-fg: #ffffff;
-  --badge-medium-bg: #64748b;
-  --badge-medium-fg: #ffffff;
-  --badge-low-bg: #e2e8f0;
-  --badge-low-fg: #334155;
+  --badge-critical-bg: #fde8e8;
+  --badge-critical-fg: #b42323;
+  --badge-high-bg: #fef1d7;
+  --badge-high-fg: #8f4c00;
+  --badge-medium-bg: #e9edf2;
+  --badge-medium-fg: #475467;
+  --badge-low-bg: #f1f4f8;
+  --badge-low-fg: #5b6675;
 
   --dot-critical: #e53e3e;
   --dot-high: #f59e0b;
@@ -64,15 +67,16 @@
   --primary-hover: #4a86cb;
   --primary-soft: rgb(59 117 184 / 0.2);
   --success: #1faf6b;
-  --success-strong: #168a54;
-  --success-strong-hover: #1a9d60;
+  --success-strong: #147f4d;
+  --success-strong-hover: #18925a;
   --success-soft: rgb(16 185 129 / 0.15);
+  --success-text: #6ee7b7;
   --danger: #f87171;
 
   --badge-open-bg: rgb(59 130 246 / 0.18);
   --badge-open-fg: #93c5fd;
-  --badge-resolved-bg: rgb(16 185 129 / 0.16);
-  --badge-resolved-fg: #6ee7b7;
+  --badge-resolved-bg: #147f4d;
+  --badge-resolved-fg: #ffffff;
   --badge-critical-bg: rgb(248 113 113 / 0.16);
   --badge-critical-fg: #fca5a5;
   --badge-high-bg: rgb(251 191 36 / 0.16);

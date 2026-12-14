@@ -72,9 +72,13 @@ test('remembers the chosen theme', async ({ page }) => {
   await page.goto('/issues')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 
-  await page.getByRole('button', { name: 'Dark mode' }).first().click()
+  const darkMode = page.getByRole('switch', { name: 'Dark mode' })
+  await expect(darkMode).not.toBeChecked()
+  await darkMode.click()
+  await expect(darkMode).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(darkMode).toBeChecked()
 })

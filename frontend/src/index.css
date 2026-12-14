@@ -22,6 +22,7 @@
   --color-success-strong: var(--success-strong);
   --color-success-strong-hover: var(--success-strong-hover);
   --color-success-soft: var(--success-soft);
+  --color-success-text: var(--success-text);
   --color-danger: var(--danger);
 
   --shadow-card: var(--shadow);

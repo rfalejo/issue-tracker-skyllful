@@ -1,11 +1,12 @@
 import type { ButtonHTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
 
+/** primary and success are both the green action colour (v2); success marks resolve actions. */
 type Variant = 'primary' | 'success' | 'outline' | 'ghost'
 type Size = 'sm' | 'md' | 'lg'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-primary text-white hover:bg-primary-hover',
+  primary: 'bg-success-strong text-white hover:bg-success-strong-hover',
   success: 'bg-success-strong text-white hover:bg-success-strong-hover',
   outline: 'border border-border bg-surface text-fg hover:bg-surface-muted',
   ghost: 'text-fg hover:bg-surface-muted',
