@@ -121,6 +121,7 @@ export interface components {
             /** Format: date-time */
             to: string;
         };
+        /** @description Numbers for one period. Rates are fractions (0.75); durations are hours with one decimal. */
         AnalyticsSummary: {
             /** Format: int32 */
             created: number;

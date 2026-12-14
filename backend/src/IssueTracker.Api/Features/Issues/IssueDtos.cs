@@ -35,6 +35,20 @@ public class CreateIssueRequest
     [Required]
     [Range(1, int.MaxValue)]
     public int? CategoryId { get; init; }
+
+    /// <summary>
+    /// Builds the new issue. Only call after validation: the properties are nullable so that a missing
+    /// value fails [Required] instead of silently becoming 0 or Low, and validation guarantees them here.
+    /// </summary>
+    public Issue ToEntity(DateTimeOffset now) => new()
+    {
+        Title = Title!.Trim(),
+        Description = string.IsNullOrWhiteSpace(Description) ? null : Description.Trim(),
+        Priority = Priority!.Value,
+        Status = IssueStatus.Open,
+        CategoryId = CategoryId!.Value,
+        CreatedAt = now,
+    };
 }
 
 public record IssueListQuery(

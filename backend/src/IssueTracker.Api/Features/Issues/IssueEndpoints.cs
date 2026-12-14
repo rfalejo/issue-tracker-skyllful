@@ -67,24 +67,11 @@ public static class IssueEndpoints
     private static async Task<Results<Created<IssueDto>, ValidationProblem>> CreateIssue(
         CreateIssueRequest request, AppDbContext db, TimeProvider time, CancellationToken ct)
     {
-        // DataAnnotations have already validated shape; check the category exists.
+        // DataAnnotations have already validated the shape; check the category exists.
         if (!await db.Categories.AnyAsync(c => c.Id == request.CategoryId, ct))
-        {
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]>
-            {
-                [nameof(CreateIssueRequest.CategoryId)] = ["The selected category does not exist."],
-            });
-        }
+            return Validation.Problem(nameof(CreateIssueRequest.CategoryId), Validation.CategoryNotFound);
 
-        var issue = new Issue
-        {
-            Title = request.Title!.Trim(),
-            Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(),
-            Priority = request.Priority!.Value,
-            Status = IssueStatus.Open,
-            CategoryId = request.CategoryId!.Value,
-            CreatedAt = time.GetUtcNow(),
-        };
+        var issue = request.ToEntity(time.GetUtcNow());
 
         db.Issues.Add(issue);
         await db.SaveChangesAsync(ct);

@@ -9,8 +9,6 @@ namespace IssueTracker.Api.Features.Analytics;
 /// </summary>
 public static class AnalyticsCalculator
 {
-    public static readonly int[] AllowedDays = [7, 30, 90];
-
     public static (DateTimeOffset From, DateTimeOffset PreviousFrom) PeriodStart(DateTimeOffset now, int days, TimeZoneInfo zone)
     {
         var today = LocalDate(now, zone);
